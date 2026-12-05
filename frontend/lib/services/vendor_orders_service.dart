@@ -38,6 +38,11 @@ class VendorOrdersService {
     return await _client.get('/api/sub-orders/$subOrderId') as Map<String, dynamic>;
   }
 
+  /// Refus d'une commande (motif obligatoire) : l'acheteur est prévenu et remboursé.
+  Future<void> reject(String subOrderId, String reason) async {
+    await _client.post('/api/sub-orders/$subOrderId/reject', body: {'reason': reason});
+  }
+
   Future<VendorOrderModel> advanceStatus(VendorOrderModel order) async {
     final nextStatus = order.nextRawStatus;
     if (nextStatus == null) {

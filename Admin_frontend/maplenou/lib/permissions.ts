@@ -17,6 +17,8 @@ export type Permission =
   | "ORDERS_WRITE"
   | "RETURNS_READ"
   | "RETURNS_WRITE"
+  | "REFUNDS_READ"
+  | "REFUNDS_WRITE"
   | "COURIERS_READ"
   | "COURIERS_WRITE"
   | "COURIER_EARNINGS_READ"
@@ -96,6 +98,8 @@ export const ROUTE_PERMISSIONS: Record<string, Permission> = {
   "/categories": "CONTENT_READ",
   "/content-pages": "CONTENT_READ",
   "/returns": "RETURNS_READ",
+  "/refunds": "REFUNDS_READ",
+  "/cancellation-requests": "ORDERS_READ",
   "/support-tickets": "SUPPORT_READ",
   "/support-conversations": "SUPPORT_READ",
   "/users": "USERS_READ",

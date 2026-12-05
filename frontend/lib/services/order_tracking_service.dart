@@ -16,7 +16,7 @@ class OrderTrackingService {
 
   static const _statusOrder = ['PENDING', 'PREPARING', 'READY_FOR_PICKUP', 'IN_DELIVERY', 'DELIVERED'];
   static const _statusLabels = {
-    'PENDING': 'Commande reçue',
+    'PENDING': "En attente d'acceptation du vendeur",
     'PREPARING': 'En préparation',
     'READY_FOR_PICKUP': 'Prête pour le retrait',
     'IN_DELIVERY': 'En livraison',
@@ -47,12 +47,23 @@ class OrderTrackingService {
 
     if (currentStatus == 'CANCELLED' || currentStatus == 'RETURN_REQUESTED' || currentStatus == 'RETURNED') {
       return OrderTrackingModel(
+        orderId: order.id,
+        orderStatus: order.status,
+        subOrderId: subOrder.id,
+        subOrderStatus: currentStatus,
+        decisionReason: subOrder.decisionReason,
         orderNumber: order.orderNumber,
         deliveryAddress: deliveryAddress,
         addressNote: addressNote,
         deliveryLatitude: deliveryLatitude,
         deliveryLongitude: deliveryLongitude,
-        steps: [OrderTrackingStep(label: _cancelledLabel(currentStatus), timeLabel: '', isDone: true, isCurrent: true)],
+        steps: [
+          OrderTrackingStep(
+              label: _cancelledLabel(currentStatus) + (subOrder.decisionReason != null ? ' · remboursement sous 7 jours' : ''),
+              timeLabel: '',
+              isDone: true,
+              isCurrent: true)
+        ],
       );
     }
 
@@ -77,7 +88,15 @@ class OrderTrackingService {
       deliveryId = delivery?.id;
     }
 
+    // Une commande non payée n'est pas encore transmise au vendeur
+    final waitingPayment = order.status == 'CREATED' || order.status == 'PAYMENT_FAILED';
     return OrderTrackingModel(
+      orderId: order.id,
+      orderStatus: order.status,
+      subOrderId: subOrder.id,
+      subOrderStatus: currentStatus,
+      acceptanceDeadline: waitingPayment ? null : subOrder.acceptanceDeadline,
+      preparationDeadline: subOrder.preparationDeadline,
       orderNumber: order.orderNumber,
       deliveryId: deliveryId,
       courierName: courierName,

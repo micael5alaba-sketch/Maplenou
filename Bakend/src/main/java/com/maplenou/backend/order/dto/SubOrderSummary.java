@@ -21,7 +21,10 @@ public record SubOrderSummary(
         // Detail des articles - necessaire pour que l'acheteur puisse voir/imprimer un vrai
         // recu (nom produit, variante, quantite, prix), pas seulement le sous-total.
         List<SubOrderItemResponse> items,
-        Instant createdAt
+        Instant createdAt,
+        Instant acceptanceDeadline,   // le vendeur a 6 h pour accepter ou refuser
+        Instant preparationDeadline,  // puis 24 h pour preparer
+        String decisionReason         // motif d'un refus / d'une annulation
 ) {
     public static SubOrderSummary from(SubOrder so) {
         return new SubOrderSummary(
@@ -35,7 +38,10 @@ public record SubOrderSummary(
                 so.getDeliveryFee(),
                 so.getDeliveryDistanceKm(),
                 so.getItems().stream().map(SubOrderItemResponse::from).toList(),
-                so.getCreatedAt()
+                so.getCreatedAt(),
+                so.getAcceptanceDeadline(),
+                so.getPreparationDeadline(),
+                so.getDecisionReason()
         );
     }
 }

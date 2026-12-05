@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -27,6 +28,12 @@ public class SubOrderService {
     private final NotificationService notificationService;
     private final AuditService auditService;
     private final com.maplenou.backend.reseller.ResellerAttributionService resellerAttributionService;
+    private final OrderCancellationService cancellationService;
+
+    /** Délai laissé au vendeur pour accepter ou refuser une commande payée. */
+    public static final java.time.Duration ACCEPTANCE_WINDOW = java.time.Duration.ofHours(6);
+    /** Délai de préparation des produits standards, après l'acceptation. */
+    public static final java.time.Duration PREPARATION_WINDOW = java.time.Duration.ofHours(24);
 
     // ----- Lecture vendeur -----
 
@@ -73,8 +80,18 @@ public class SubOrderService {
         SubOrder so = subOrderRepository.findByIdAndShopId(subOrderId, shop.getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sous-commande introuvable"));
 
+        // Une commande dont le paiement n'est pas confirmé n'est jamais traitée par le vendeur
+        if (so.getOrder().getStatus() != OrderStatus.PAID) {
+            throw new ApiException(HttpStatus.CONFLICT, "Cette commande n'est pas payée : elle ne peut pas être traitée");
+        }
         validateSellerTransition(so.getStatus(), newStatus);
         so.setStatus(newStatus);
+        if (newStatus == SubOrderStatus.PREPARING) {
+            // Acceptation : la commande est confirmée, 24 h pour préparer (produits standards)
+            Instant now = Instant.now();
+            so.setAcceptedAt(now);
+            so.setPreparationDeadline(now.plus(PREPARATION_WINDOW));
+        }
         subOrderRepository.save(so);
         SubOrder updated = subOrderRepository.findByIdWithDetails(so.getId()).orElseThrow();
         if (newStatus == SubOrderStatus.READY_FOR_PICKUP) {
@@ -87,6 +104,21 @@ public class SubOrderService {
                 updated.getStatus().name(),
                 updated.getShop().getName());
         return SubOrderResponse.from(updated);
+    }
+
+    /** Refus d'une commande par le vendeur (indisponibilité...) : acheteur prévenu et remboursé, stock remis en vente. */
+    @Transactional
+    public SubOrderResponse reject(User seller, UUID subOrderId, String reason) {
+        Shop shop = getShopOrThrow(seller);
+        SubOrder so = subOrderRepository.findByIdAndShopId(subOrderId, shop.getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sous-commande introuvable"));
+        if (so.getStatus() != SubOrderStatus.PENDING) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "Seule une commande en attente d'acceptation peut être refusée (statut : " + so.getStatus() + ")");
+        }
+        cancellationService.cancelPaidSubOrder(so, com.maplenou.backend.refund.RefundReason.SELLER_REJECTED,
+                reason, seller.getId(), null);
+        return SubOrderResponse.from(subOrderRepository.findByIdWithDetails(so.getId()).orElseThrow());
     }
 
     // ----- Mise à jour du statut (admin) -----
@@ -105,6 +137,14 @@ public class SubOrderService {
         if (isTerminalStatus(so.getStatus())) {
             throw new ApiException(HttpStatus.CONFLICT,
                     "Cette sous-commande est dans un état final (" + so.getStatus() + ")");
+        }
+
+        if (newStatus == SubOrderStatus.CANCELLED && so.getOrder().getStatus() == OrderStatus.PAID
+                && OrderCancellationService.isCancellable(so.getStatus())) {
+            // Commande payée annulée par l'admin : remboursement, stock remis en vente, acheteur prévenu
+            cancellationService.cancelPaidSubOrder(so, com.maplenou.backend.refund.RefundReason.ADMIN_CANCELLED,
+                    "Annulée par Maplenou", actorId, ip);
+            return SubOrderResponse.from(subOrderRepository.findByIdWithDetails(so.getId()).orElseThrow());
         }
 
         so.setStatus(newStatus);

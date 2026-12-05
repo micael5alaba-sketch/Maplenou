@@ -1,5 +1,6 @@
 package com.maplenou.backend.order;
 
+import com.maplenou.backend.order.dto.RejectSubOrderRequest;
 import com.maplenou.backend.order.dto.SubOrderResponse;
 import com.maplenou.backend.order.dto.UpdateSubOrderStatusRequest;
 import com.maplenou.backend.user.User;
@@ -53,6 +54,16 @@ public class SubOrderController {
             @PathVariable UUID subOrderId,
             @Valid @RequestBody UpdateSubOrderStatusRequest request) {
         return subOrderService.updateStatus(currentUser, subOrderId, request.status());
+    }
+
+    /** Le vendeur refuse une commande qu'il ne peut pas honorer (motif obligatoire) : l'acheteur est remboursé. */
+    @PostMapping("/{subOrderId}/reject")
+    @PreAuthorize("hasRole('SELLER')")
+    public SubOrderResponse reject(
+            @AuthenticationPrincipal User currentUser,
+            @PathVariable UUID subOrderId,
+            @Valid @RequestBody RejectSubOrderRequest request) {
+        return subOrderService.reject(currentUser, subOrderId, request.reason());
     }
 
     /** Admin : toutes les sous-commandes, toutes boutiques confondues, filtrable par statut. */

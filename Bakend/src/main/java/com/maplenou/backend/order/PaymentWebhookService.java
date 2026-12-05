@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -84,6 +85,9 @@ public class PaymentWebhookService {
         // Tout le stock décrémenté → commande PAID
         order.setStatus(OrderStatus.PAID);
         order.setPaymentReference(paymentReference);
+        // Le vendeur a 6 h pour accepter ou refuser la commande (au-delà, c'est l'admin qui la traite)
+        Instant acceptUntil = Instant.now().plus(SubOrderService.ACCEPTANCE_WINDOW);
+        order.getSubOrders().forEach(so -> so.setAcceptanceDeadline(acceptUntil));
         orderRepository.save(order);
 
         // Notifier l'acheteur + chaque vendeur concerné

@@ -24,6 +24,16 @@ class OrderService {
     return OrderModel.fromJson(data);
   }
 
+  /// Annulation libre d'une commande tant qu'aucun vendeur ne l'a acceptée (remboursement intégral).
+  Future<void> cancelOrder(String orderId) async {
+    await _client.patch('/api/orders/$orderId/cancel');
+  }
+
+  /// Demande d'annulation après l'acceptation du vendeur : examinée par Maplenou selon l'état de préparation.
+  Future<void> requestCancellation({required String subOrderId, required String reason}) async {
+    await _client.post('/api/cancellation-requests', body: {'subOrderId': subOrderId, 'reason': reason});
+  }
+
   Future<OrderModel> getOrder(String orderId) async {
     final data = await _client.get('/api/orders/$orderId') as Map<String, dynamic>;
     return OrderModel.fromJson(data);

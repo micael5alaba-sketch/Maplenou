@@ -588,3 +588,36 @@ export interface ServiceClientStaffRole {
   role: string;
   assignedAt: string;
 }
+
+export interface RefundResponse {
+  id: string;
+  orderId: string;
+  orderNumber: string | null;
+  subOrderId: string | null;
+  buyerName: string | null;
+  buyerPhone: string | null;
+  amount: number;
+  reason: "SELLER_REJECTED" | "BUYER_CANCELLED" | "CANCELLATION_APPROVED" | "ADMIN_CANCELLED";
+  reasonText: string | null;
+  status: "PENDING" | "PAID";
+  createdAt: string;
+  dueAt: string;
+  overdue: boolean;
+  paidAt: string | null;
+  paymentNote: string | null;
+}
+
+export interface CancellationRequestResponse {
+  id: string;
+  orderId: string;
+  orderNumber: string | null;
+  subOrderId: string;
+  shopName: string | null;
+  subOrderStatus: string | null;
+  buyerName: string | null;
+  reason: string;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  decisionNote: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+}

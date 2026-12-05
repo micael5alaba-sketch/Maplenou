@@ -25,7 +25,11 @@ public record SubOrderResponse(
         List<SubOrderItemResponse> items,
         Instant createdAt,
         Instant updatedAt,
-        com.maplenou.backend.seller.SellerFeeCategory feeCategory  // categorie du vendeur a la commande (null = ancien modele)
+        com.maplenou.backend.seller.SellerFeeCategory feeCategory,  // categorie du vendeur a la commande (null = ancien modele)
+        Instant acceptanceDeadline,   // limite d'acceptation par le vendeur (6 h apres le paiement)
+        Instant acceptedAt,
+        Instant preparationDeadline,  // limite de preparation (24 h apres l'acceptation)
+        String decisionReason         // motif du refus / de l'annulation
 ) {
     public static SubOrderResponse from(SubOrder so) {
         return new SubOrderResponse(
@@ -45,7 +49,11 @@ public record SubOrderResponse(
                 so.getItems().stream().map(SubOrderItemResponse::from).toList(),
                 so.getCreatedAt(),
                 so.getUpdatedAt(),
-                so.getFeeCategory()
+                so.getFeeCategory(),
+                so.getAcceptanceDeadline(),
+                so.getAcceptedAt(),
+                so.getPreparationDeadline(),
+                so.getDecisionReason()
         );
     }
 }

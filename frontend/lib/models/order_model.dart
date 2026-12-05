@@ -38,6 +38,9 @@ class SubOrderSummaryModel {
   final num subtotal;
   final List<OrderItemModel> items;
   final DateTime createdAt;
+  final DateTime? acceptanceDeadline;
+  final DateTime? preparationDeadline;
+  final String? decisionReason;
 
   const SubOrderSummaryModel({
     required this.id,
@@ -47,6 +50,9 @@ class SubOrderSummaryModel {
     required this.subtotal,
     this.items = const [],
     required this.createdAt,
+    this.acceptanceDeadline,
+    this.preparationDeadline,
+    this.decisionReason,
   });
 
   factory SubOrderSummaryModel.fromJson(Map<String, dynamic> json) {
@@ -59,6 +65,9 @@ class SubOrderSummaryModel {
       subtotal: json['subtotal'] as num,
       items: items == null ? const [] : items.map((i) => OrderItemModel.fromJson(i as Map<String, dynamic>)).toList(),
       createdAt: DateTime.parse(json['createdAt'] as String),
+      acceptanceDeadline: json['acceptanceDeadline'] == null ? null : DateTime.parse(json['acceptanceDeadline'] as String),
+      preparationDeadline: json['preparationDeadline'] == null ? null : DateTime.parse(json['preparationDeadline'] as String),
+      decisionReason: json['decisionReason'] as String?,
     );
   }
 }

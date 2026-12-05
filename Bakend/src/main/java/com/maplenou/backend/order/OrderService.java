@@ -46,6 +46,7 @@ public class OrderService {
     private final FedaPayCheckoutService fedaPayCheckoutService;
     private final DeliveryPricingService deliveryPricingService;
     private final com.maplenou.backend.reseller.ResellerAttributionService resellerAttributionService;
+    private final OrderCancellationService cancellationService;
 
     @Value("${app.fedapay.enabled}")
     private boolean fedapayEnabled;
@@ -86,9 +87,12 @@ public class OrderService {
         if (!order.getBuyer().getId().equals(buyer.getId())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Accès refusé");
         }
+        if (order.getStatus() == OrderStatus.PAID) {
+            return cancelPaidOrderBeforeAcceptance(order, buyer);
+        }
         if (order.getStatus() != OrderStatus.CREATED) {
             throw new ApiException(HttpStatus.CONFLICT,
-                    "Seule une commande non payée peut être annulée directement (statut actuel : " + order.getStatus() + ")");
+                    "Cette commande ne peut plus être annulée directement (statut actuel : " + order.getStatus() + ")");
         }
         boolean anySubOrderStarted = order.getSubOrders().stream()
                 .anyMatch(so -> so.getStatus() != SubOrderStatus.PENDING);
@@ -102,6 +106,23 @@ public class OrderService {
         resellerAttributionService.onOrderCancelled(order);
 
         return OrderResponse.from(order);
+    }
+
+    /**
+     * Annulation libre d'une commande PAYÉE tant qu'AUCUN vendeur ne l'a acceptée : remboursement intégral
+     * (produits et livraison). Dès qu'un vendeur a accepté, il faut passer par une demande d'annulation (admin).
+     */
+    private OrderResponse cancelPaidOrderBeforeAcceptance(Order order, User buyer) {
+        boolean anyAccepted = order.getSubOrders().stream().anyMatch(so -> so.getStatus() != SubOrderStatus.PENDING);
+        if (anyAccepted) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "Un vendeur a déjà accepté cette commande : faites une demande d'annulation, elle sera examinée par Maplenou.");
+        }
+        for (SubOrder so : order.getSubOrders()) {
+            cancellationService.cancelPaidSubOrder(so, com.maplenou.backend.refund.RefundReason.BUYER_CANCELLED,
+                    "Annulée par l'acheteur avant l'acceptation du vendeur", buyer.getId(), null);
+        }
+        return OrderResponse.from(orderRepository.findByIdWithDetails(order.getId()).orElseThrow());
     }
 
     private static final Set<OrderStatus> ONGOING_STATUSES = Set.of(OrderStatus.CREATED, OrderStatus.PAID);

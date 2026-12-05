@@ -26,7 +26,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   bool _isAdvancing = false;
 
   static const _statusLabels = {
-    'PENDING': 'En attente',
+    'PENDING': "En attente d'acceptation",
     'PREPARING': 'En préparation',
     'READY_FOR_PICKUP': 'Prête pour ramassage',
     'IN_DELIVERY': 'En livraison',
@@ -37,7 +37,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   };
 
   static const _nextStatus = {'PENDING': 'PREPARING', 'PREPARING': 'READY_FOR_PICKUP'};
-  static const _nextActionLabel = {'PENDING': 'Marquer en préparation', 'PREPARING': 'Marquer prête pour ramassage'};
+  static const _nextActionLabel = {'PENDING': 'Accepter la commande', 'PREPARING': 'Marquer prête pour ramassage'};
 
   @override
   void initState() {
@@ -47,6 +47,51 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   void _reload() {
     setState(() => _detailFuture = _service.getSubOrderDetail(widget.subOrderId));
+  }
+
+  Future<void> _reject() async {
+    final controller = TextEditingController();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Refuser la commande'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text("Le client sera prévenu et remboursé. Indiquez le motif (par exemple produit en rupture)."),
+            const SizedBox(height: 12),
+            TextField(controller: controller, maxLines: 3, maxLength: 500, decoration: const InputDecoration(hintText: 'Motif du refus')),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+          TextButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('Refuser')),
+        ],
+      ),
+    );
+    if (reason == null || reason.isEmpty) return;
+    setState(() => _isAdvancing = true);
+    try {
+      await _service.reject(widget.subOrderId, reason);
+      _reload();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _isAdvancing = false);
+    }
+  }
+
+  /// « À accepter avant 14:30 » / « À préparer avant demain 09:00 » selon l'étape.
+  String? _deadlineText(Map<String, dynamic> detail, String status) {
+    final raw = status == 'PENDING' ? detail['acceptanceDeadline'] : (status == 'PREPARING' ? detail['preparationDeadline'] : null);
+    if (raw == null) return null;
+    final d = DateTime.parse(raw as String).toLocal();
+    final hh = '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+    final date = '${d.day}/${d.month}';
+    return status == 'PENDING' ? 'À accepter ou refuser avant le $date à $hh' : 'À préparer avant le $date à $hh';
   }
 
   Future<void> _advance(String currentStatus) async {
@@ -171,6 +216,22 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             style: TextStyle(color: colors.textMuted, fontSize: 12),
           ),
         ]),
+        if (_deadlineText(detail, status) != null) ...[
+          const SizedBox(height: 14),
+          _buildCard(colors, [
+            Row(children: [
+              Icon(Icons.timer_outlined, size: 18, color: colors.primary),
+              const SizedBox(width: 8),
+              Expanded(child: Text(_deadlineText(detail, status)!, style: TextStyle(fontWeight: FontWeight.w600, color: colors.textDark))),
+            ]),
+          ]),
+        ],
+        if (status == 'CANCELLED' && detail['decisionReason'] != null) ...[
+          const SizedBox(height: 14),
+          _buildCard(colors, [
+            Text('Motif : ${detail['decisionReason']}', style: TextStyle(color: colors.textDark)),
+          ]),
+        ],
         const SizedBox(height: 14),
         _buildCard(colors, [
           Text('Articles', style: TextStyle(fontWeight: FontWeight.bold, color: colors.textDark)),
@@ -206,6 +267,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   : Text(nextAction, style: const TextStyle(fontWeight: FontWeight.w600)),
             ),
           ),
+          if (status == 'PENDING') ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: OutlinedButton(
+                onPressed: _isAdvancing ? null : _reject,
+                style: OutlinedButton.styleFrom(foregroundColor: colors.error, side: BorderSide(color: colors.error), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26))),
+                child: const Text('Refuser la commande', style: TextStyle(fontWeight: FontWeight.w600)),
+              ),
+            ),
+          ],
         ],
       ],
     );

@@ -36,6 +36,7 @@ public final class RolePermissions {
             CATEGORY_CHANGES_READ, CATEGORY_CHANGES_WRITE,
             ORDERS_READ, ORDERS_WRITE,
             RETURNS_READ, RETURNS_WRITE,
+            REFUNDS_READ,
             SUPPORT_READ, SUPPORT_WRITE,
             COURIER_EARNINGS_READ,
             DELIVERIES_READ,
@@ -46,7 +47,7 @@ public final class RolePermissions {
     private static final Set<Permission> AUDITOR = EnumSet.of(
             DASHBOARD_VIEW,
             SELLER_APPLICATIONS_READ, SHOPS_READ, CATEGORY_CHANGES_READ,
-            ORDERS_READ, RETURNS_READ,
+            ORDERS_READ, RETURNS_READ, REFUNDS_READ,
             COURIERS_READ, COURIER_EARNINGS_READ, DELIVERIES_READ, DELIVERY_PRICING_READ,
             PAYOUTS_READ, REVENUE_READ, RESELLERS_READ,
             SUPPORT_READ,

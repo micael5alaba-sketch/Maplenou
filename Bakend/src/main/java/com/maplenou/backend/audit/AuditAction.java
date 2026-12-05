@@ -62,5 +62,11 @@ public enum AuditAction {
     // Actions demandées par le Service client depuis un ticket (supportbridge, DEC-CS11-07)
     SUPPORT_RETURN_REQUESTED,
     SUPPORT_DELIVERY_RESCHEDULED,
-    SUPPORT_DRIVER_MESSAGED
+    SUPPORT_DRIVER_MESSAGED,
+
+    // Commandes : annulations et remboursements (mise a jour du 1er decembre 2026)
+    REFUND_PAID,
+    SUBORDER_REJECTED_BY_SELLER,
+    SUBORDER_CANCELLED_REFUNDED,
+    CANCELLATION_REQUEST_DECIDED
 }

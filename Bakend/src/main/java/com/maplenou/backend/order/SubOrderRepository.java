@@ -15,13 +15,43 @@ import java.util.UUID;
 
 public interface SubOrderRepository extends JpaRepository<SubOrder, UUID> {
 
-    /** Liste des sous-ordres d'une boutique — pour le vendeur. */
+    /**
+     * Liste des sous-ordres d'une boutique — pour le vendeur. Une commande dont le paiement n'est pas confirmé
+     * (en attente ou échoué) n'est jamais transmise au vendeur.
+     */
     @EntityGraph(attributePaths = {"shop", "order"})
-    Page<SubOrder> findByShopIdOrderByCreatedAtDesc(UUID shopId, Pageable pageable);
+    @Query("""
+            SELECT so FROM SubOrder so WHERE so.shop.id = :shopId
+              AND so.order.status NOT IN (com.maplenou.backend.order.OrderStatus.CREATED,
+                                          com.maplenou.backend.order.OrderStatus.PAYMENT_FAILED)
+            ORDER BY so.createdAt DESC""")
+    Page<SubOrder> findByShopIdOrderByCreatedAtDesc(@Param("shopId") UUID shopId, Pageable pageable);
 
     /** Idem, filtré par statut (onglets "À préparer", "En livraison"... côté vendeur). */
     @EntityGraph(attributePaths = {"shop", "order"})
-    Page<SubOrder> findByShopIdAndStatusOrderByCreatedAtDesc(UUID shopId, SubOrderStatus status, Pageable pageable);
+    @Query("""
+            SELECT so FROM SubOrder so WHERE so.shop.id = :shopId AND so.status = :status
+              AND so.order.status NOT IN (com.maplenou.backend.order.OrderStatus.CREATED,
+                                          com.maplenou.backend.order.OrderStatus.PAYMENT_FAILED)
+            ORDER BY so.createdAt DESC""")
+    Page<SubOrder> findByShopIdAndStatusOrderByCreatedAtDesc(@Param("shopId") UUID shopId,
+                                                             @Param("status") SubOrderStatus status, Pageable pageable);
+
+    /** Sous-commandes payées, en attente d'acceptation et dont le délai est dépassé (alerte unique à l'admin). */
+    @Query("""
+            SELECT so FROM SubOrder so JOIN FETCH so.order o JOIN FETCH so.shop
+            WHERE so.status = com.maplenou.backend.order.SubOrderStatus.PENDING
+              AND o.status = com.maplenou.backend.order.OrderStatus.PAID
+              AND so.acceptanceDeadline < :now AND so.overdueNotifiedAt IS NULL""")
+    List<SubOrder> findOverdueAcceptance(@Param("now") java.time.Instant now);
+
+    /** Nombre de sous-commandes à traiter par l'admin : acceptation dépassée. */
+    @Query("""
+            SELECT COUNT(so) FROM SubOrder so
+            WHERE so.status = com.maplenou.backend.order.SubOrderStatus.PENDING
+              AND so.order.status = com.maplenou.backend.order.OrderStatus.PAID
+              AND so.acceptanceDeadline < :now""")
+    long countOverdueAcceptance(@Param("now") java.time.Instant now);
 
     /** Sous-commandes incluses dans un reversement donné — pour la facture détaillée vendeur. */
     @EntityGraph(attributePaths = {"shop", "order"})

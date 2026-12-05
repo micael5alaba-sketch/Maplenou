@@ -9,6 +9,7 @@ import '../models/order_tracking_model.dart';
 import '../services/api_client.dart';
 import '../services/buyer_courier_tracking_service.dart';
 import '../services/conversation_service.dart';
+import '../services/order_service.dart';
 import '../services/order_tracking_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/courier_rating_dialog.dart';
@@ -80,6 +81,120 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         if (_tracking == null) _loadError = e;
       });
     }
+  }
+
+  void _snack(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Annulation libre tant que le vendeur n'a pas accepté : remboursement intégral.
+  Future<void> _cancelOrder(OrderTrackingModel tracking) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Annuler la commande ?'),
+        content: const Text("Le vendeur n'a pas encore accepté votre commande : l'annulation est libre et vous serez remboursé en totalité sous 7 jours."),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Non')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text("Oui, annuler")),
+        ],
+      ),
+    );
+    if (ok != true || tracking.orderId == null) return;
+    try {
+      await OrderService().cancelOrder(tracking.orderId!);
+      if (!mounted) return;
+      _snack('Commande annulée. Vous serez remboursé sous 7 jours.');
+      _load(showSpinner: false);
+    } on ApiException catch (e) {
+      if (mounted) _snack(e.message);
+    }
+  }
+
+  /// Après l'acceptation : formulaire de demande (motif obligatoire), examinée par Maplenou.
+  Future<void> _requestCancellation(OrderTrackingModel tracking) async {
+    final controller = TextEditingController();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Demander l'annulation"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text("Le vendeur a déjà accepté votre commande. Maplenou examinera votre demande selon l'état de préparation."),
+            const SizedBox(height: 12),
+            TextField(controller: controller, maxLines: 3, maxLength: 1000, decoration: const InputDecoration(hintText: "Motif de l'annulation")),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Fermer')),
+          TextButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('Envoyer la demande')),
+        ],
+      ),
+    );
+    if (reason == null || reason.isEmpty || tracking.subOrderId == null) return;
+    try {
+      await OrderService().requestCancellation(subOrderId: tracking.subOrderId!, reason: reason);
+      if (!mounted) return;
+      _snack("Demande envoyée. Maplenou vous répondra rapidement.");
+    } on ApiException catch (e) {
+      if (mounted) _snack(e.message);
+    }
+  }
+
+  String _fmtDeadline(DateTime d) {
+    final l = d.toLocal();
+    return '${l.day}/${l.month} à ${l.hour.toString().padLeft(2, '0')}:${l.minute.toString().padLeft(2, '0')}';
+  }
+
+  /// Délais annoncés à l'acheteur + bouton d'annulation adapté à l'étape de la commande.
+  Widget _buildCancellationSection(AppColorScheme colors, OrderTrackingModel tracking) {
+    final status = tracking.subOrderStatus;
+    final paid = tracking.orderStatus == 'PAID';
+    final children = <Widget>[];
+    if (paid && status == 'PENDING') {
+      if (tracking.acceptanceDeadline != null) {
+        children.add(Text("Le vendeur doit accepter votre commande avant le ${_fmtDeadline(tracking.acceptanceDeadline!)}.",
+            style: TextStyle(color: colors.textDark, height: 1.4)));
+      }
+      children.add(const SizedBox(height: 10));
+      children.add(SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+          onPressed: () => _cancelOrder(tracking),
+          style: OutlinedButton.styleFrom(foregroundColor: colors.error, side: BorderSide(color: colors.error)),
+          child: const Text('Annuler la commande'),
+        ),
+      ));
+    } else if (paid && (status == 'PREPARING' || status == 'READY_FOR_PICKUP')) {
+      if (tracking.preparationDeadline != null && status == 'PREPARING') {
+        children.add(Text("Commande acceptée : préparation prévue avant le ${_fmtDeadline(tracking.preparationDeadline!)}.",
+            style: TextStyle(color: colors.textDark, height: 1.4)));
+        children.add(const SizedBox(height: 10));
+      }
+      children.add(SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+          onPressed: () => _requestCancellation(tracking),
+          child: const Text("Demander l'annulation"),
+        ),
+      ));
+    } else if (status == 'CANCELLED' && tracking.decisionReason != null) {
+      children.add(Text('Motif : ${tracking.decisionReason}', style: TextStyle(color: colors.textDark, height: 1.4)));
+    }
+    if (children.isEmpty) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, 3))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+    );
   }
 
   Future<void> _contactCourier(String deliveryId, String courierName) async {
@@ -207,6 +322,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         const SizedBox(height: 16),
         _buildStatusTimeline(colors, tracking),
         const SizedBox(height: 16),
+        _buildCancellationSection(colors, tracking),
         _buildAddressCard(colors, tracking),
         const SizedBox(height: 16),
         _buildSupportCard(context, colors, tracking),

@@ -28,7 +28,23 @@ class OrderTrackingModel {
   final List<OrderTrackingStep> steps;
   final bool isDelivered;
 
+  /// Annulation : statut de la commande payée / de la sous-commande, délais et motif donnés par le vendeur.
+  final String? orderId;
+  final String? orderStatus;
+  final String? subOrderId;
+  final String? subOrderStatus;
+  final DateTime? acceptanceDeadline;
+  final DateTime? preparationDeadline;
+  final String? decisionReason;
+
   const OrderTrackingModel({
+    this.orderId,
+    this.orderStatus,
+    this.subOrderId,
+    this.subOrderStatus,
+    this.acceptanceDeadline,
+    this.preparationDeadline,
+    this.decisionReason,
     required this.orderNumber,
     this.deliveryId,
     this.courierName,

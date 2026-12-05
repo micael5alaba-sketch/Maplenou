@@ -41,6 +41,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: "Livraison",
     items: [
       { href: "/sub-orders", label: "Commandes" },
+      { href: "/cancellation-requests", label: "Demandes d'annulation" },
       { href: "/couriers", label: "Créer un livreur" },
       { href: "/courier-documents", label: "Documents livreurs" },
       { href: "/courier-earnings", label: "Gains livreurs" },
@@ -52,6 +53,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: "Argent",
     items: [
       { href: "/revenue", label: "Revenus plateforme" },
+      { href: "/refunds", label: "Remboursements acheteurs" },
       { href: "/payouts", label: "Retraits vendeurs" },
       { href: "/courier-withdrawals", label: "Retraits livreurs" },
       { href: "/promo-codes", label: "Codes promo" },

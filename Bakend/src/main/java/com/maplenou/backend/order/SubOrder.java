@@ -89,6 +89,24 @@ public class SubOrder {
     @Column(name = "carrier_label_url", length = 500)
     private String carrierLabelUrl;
 
+    // Acceptation par le vendeur : 6 h pour accepter ou refuser, puis 24 h pour preparer (produits standards)
+    @Column(name = "acceptance_deadline")
+    private Instant acceptanceDeadline;
+
+    @Column(name = "accepted_at")
+    private Instant acceptedAt;
+
+    @Column(name = "preparation_deadline")
+    private Instant preparationDeadline;
+
+    /** Motif donne par le vendeur (refus) ou par l'admin (annulation). */
+    @Column(name = "decision_reason", columnDefinition = "TEXT")
+    private String decisionReason;
+
+    /** Date de l'alerte "delai d'acceptation depasse" envoyee a l'admin (une seule fois). */
+    @Column(name = "overdue_notified_at")
+    private Instant overdueNotifiedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
