@@ -5,6 +5,7 @@ import '../models/product_detail_model.dart';
 import '../models/product_model.dart';
 import '../services/api_client.dart';
 import '../services/cart_service.dart';
+import '../services/claim_service.dart';
 import '../services/conversation_service.dart';
 import '../services/favorites_service.dart';
 import '../services/product_detail_service.dart';
@@ -180,6 +181,33 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     );
   }
 
+  Future<void> _reportProduct() async {
+    const reasons = {
+      'PROHIBITED_PRODUCT': 'Produit interdit',
+      'COUNTERFEIT': 'Produit contrefait',
+      'MISLEADING': 'Annonce trompeuse',
+      'OTHER': 'Autre',
+    };
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Signaler cette annonce'),
+        children: [
+          for (final entry in reasons.entries)
+            SimpleDialogOption(onPressed: () => Navigator.pop(context, entry.key), child: Text(entry.value)),
+        ],
+      ),
+    );
+    if (reason == null || !mounted) return;
+    try {
+      await ClaimService().reportProduct(widget.product.id, reason: reason);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Merci, votre signalement a été transmis à Maplenou.')));
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -205,7 +233,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             ),
             onPressed: _isFavorite == null ? null : _toggleFavorite,
           ),
-          const SizedBox(width: 4),
+          PopupMenuButton<String>(
+            onSelected: (_) => _reportProduct(),
+            itemBuilder: (_) => const [PopupMenuItem(value: 'report', child: Text('Signaler cette annonce'))],
+          ),
         ],
       ),
       body: SafeArea(

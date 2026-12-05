@@ -14,6 +14,7 @@ import '../services/order_tracking_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/courier_rating_dialog.dart';
 import '../widgets/live_tracking_map.dart';
+import 'claim_screen.dart';
 import 'courier_conversation_screen.dart';
 import 'order_receipt_screen.dart';
 import 'seller_conversation_screen.dart';
@@ -179,6 +180,18 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         child: OutlinedButton(
           onPressed: () => _requestCancellation(tracking),
           child: const Text("Demander l'annulation"),
+        ),
+      ));
+    } else if (status == 'DELIVERED' && tracking.subOrderId != null) {
+      children.add(Text('Un problème avec votre commande ? Vous avez 3 jours après la livraison pour le signaler.',
+          style: TextStyle(color: colors.textDark, height: 1.4)));
+      children.add(const SizedBox(height: 10));
+      children.add(SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+          onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => ClaimScreen(subOrderId: tracking.subOrderId!))),
+          child: const Text('Faire une réclamation'),
         ),
       ));
     } else if (status == 'CANCELLED' && tracking.decisionReason != null) {

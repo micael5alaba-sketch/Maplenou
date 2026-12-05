@@ -1,11 +1,15 @@
 package com.maplenou.backend.returns.dto;
 
+import com.maplenou.backend.returns.ClaimType;
 import com.maplenou.backend.returns.ProductCondition;
 import com.maplenou.backend.returns.RefundStatus;
 import com.maplenou.backend.returns.ReturnDecision;
+import com.maplenou.backend.returns.ReturnFeePayer;
+import com.maplenou.backend.returns.ReturnKind;
 import com.maplenou.backend.returns.ReturnRequest;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 public record ReturnRequestResponse(
@@ -24,7 +28,17 @@ public record ReturnRequestResponse(
         String decidedByName,
         String adminNotes,
         RefundStatus refundStatus,
-        Instant createdAt
+        Instant createdAt,
+        ReturnKind kind,
+        ClaimType claimType,
+        List<String> photoUrls,
+        ReturnFeePayer returnFeePayer,
+        /** Fin du délai de 48 h dont dispose le vendeur pour contester une décision. */
+        Instant contestDeadline,
+        Instant sellerContestedAt,
+        String sellerContestNote,
+        Instant contestClosedAt,
+        String contestFinalNote
 ) {
     public static ReturnRequestResponse from(ReturnRequest r) {
         return new ReturnRequestResponse(
@@ -43,7 +57,16 @@ public record ReturnRequestResponse(
                 r.getDecidedBy() != null ? r.getDecidedBy().getFullName() : null,
                 r.getAdminNotes(),
                 r.getRefundStatus(),
-                r.getCreatedAt()
+                r.getCreatedAt(),
+                r.getKind(),
+                r.getClaimType(),
+                r.getPhotoUrls() == null || r.getPhotoUrls().isBlank() ? List.of() : List.of(r.getPhotoUrls().split("\n")),
+                r.getReturnFeePayer(),
+                r.getDecidedAt() == null ? null : r.getDecidedAt().plus(java.time.Duration.ofHours(48)),
+                r.getSellerContestedAt(),
+                r.getSellerContestNote(),
+                r.getContestClosedAt(),
+                r.getContestFinalNote()
         );
     }
 }

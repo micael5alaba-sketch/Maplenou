@@ -32,6 +32,11 @@ public class Product {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
+    /** Annonce retirée par la modération (produit interdit) : le vendeur ne peut plus la remettre en vente. */
+    @Column(name = "blocked_by_moderation", nullable = false)
+    @Builder.Default
+    private boolean blockedByModeration = false;
+
     @Column(nullable = false, length = 200)
     private String name;
 

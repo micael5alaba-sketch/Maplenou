@@ -40,7 +40,7 @@ public class ReturnRequestController {
             @AuthenticationPrincipal User currentUser,
             @Valid @RequestBody CreateReturnRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(returnService.create(currentUser, request));
+                .body(returnService.create(currentUser, request, true));
     }
 
     /** Mes demandes de retour (acheteur). */
@@ -85,6 +85,30 @@ public class ReturnRequestController {
         String ip = resolveIp(httpRequest);
         return returnService.decide(currentUser, id, request, ip);
     }
+
+    /** Vendeur : conteste une décision de Maplenou dans les 48 h. */
+    @PatchMapping("/{id}/contest")
+    @PreAuthorize("hasRole('SELLER')")
+    public ReturnRequestResponse contest(
+            @AuthenticationPrincipal User currentUser,
+            @PathVariable UUID id,
+            @Valid @RequestBody ContestRequest request,
+            HttpServletRequest httpRequest) {
+        return returnService.contest(currentUser, id, request.note(), resolveIp(httpRequest));
+    }
+
+    /** Admin : décision finale sur une contestation. */
+    @PatchMapping("/{id}/contest/close")
+    @PreAuthorize("hasAuthority('RETURNS_WRITE')")
+    public ReturnRequestResponse closeContest(
+            @AuthenticationPrincipal User currentUser,
+            @PathVariable UUID id,
+            @Valid @RequestBody ContestRequest request,
+            HttpServletRequest httpRequest) {
+        return returnService.closeContest(currentUser, id, request.note(), resolveIp(httpRequest));
+    }
+
+    public record ContestRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 1000) String note) {}
 
     private String resolveIp(HttpServletRequest request) {
         String forwarded = request.getHeader("X-Forwarded-For");

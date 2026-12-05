@@ -624,3 +624,16 @@ export interface CancellationRequestResponse {
   createdAt: string;
   decidedAt: string | null;
 }
+
+export interface ProductReportResponse {
+  id: string;
+  productId: string;
+  productName: string | null;
+  shopName: string | null;
+  reason: "PROHIBITED_PRODUCT" | "COUNTERFEIT" | "MISLEADING" | "OTHER";
+  details: string | null;
+  status: "OPEN" | "DISMISSED" | "PRODUCT_REMOVED";
+  handlerNote: string | null;
+  createdAt: string;
+  handledAt: string | null;
+}

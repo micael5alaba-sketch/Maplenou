@@ -347,7 +347,7 @@ class ResellerScenariosIntegrationTest extends AbstractIntegrationTest {
         long before = available(partnerAToken);
         UUID subOrderId = UUID.fromString(deliveredOrder.get("subOrders").get(0).get("id").asText());
         JsonNode rr = post("/api/return-requests",
-                new CreateReturnRequest(subOrderId, "Le client a change d'avis sur ce produit", ProductCondition.NEW), buyerToken, 201);
+                new CreateReturnRequest(subOrderId, "Le client a change d'avis sur ce produit", ProductCondition.NEW, null, null, java.util.List.of("https://res.cloudinary.com/demo/image/upload/v1/r.jpg")), buyerToken, 201);
         patch("/api/return-requests/" + rr.get("id").asText() + "/decision",
                 new DecideReturnRequest(ReturnDecision.APPROVED, "Retour accepte"), sellerToken, 200);
         assertEquals(before, available(partnerAToken), "le retour ne reprend pas la commission creditee");

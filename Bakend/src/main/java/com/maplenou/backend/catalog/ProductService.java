@@ -38,6 +38,7 @@ import java.util.stream.Collectors;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final ProhibitedProductsGuard prohibitedProductsGuard;
     private final ShopFollowerNotifier shopFollowerNotifier;
     private final ProductVariantRepository variantRepository;
     private final ProductImageRepository imageRepository;
@@ -64,6 +65,7 @@ public class ProductService {
                     "L'ancien prix doit être strictement supérieur au prix actuel (sinon ce n'est pas une promotion)");
         }
 
+        prohibitedProductsGuard.check(request.name(), request.description());
         Category category = categoryService.getById(request.categoryId());
         String slug = generateUniqueSlug(request.name());
 
@@ -162,6 +164,14 @@ public class ProductService {
         Shop shop = shopService.getMine(owner);
         Product product = getEntityById(productId);
         requireOwnership(shop, product);
+
+        if (product.isBlockedByModeration() && request.status() == ProductStatus.ACTIVE) {
+            throw new ApiException(HttpStatus.FORBIDDEN,
+                    "Cette annonce a été retirée par Maplenou (produit interdit). Contactez le service client.");
+        }
+        prohibitedProductsGuard.check(
+                request.name() != null ? request.name() : product.getName(),
+                request.description() != null ? request.description() : product.getDescription());
 
         if (request.name() != null && !request.name().isBlank()) {
             product.setName(HtmlSanitizer.stripTags(request.name()));

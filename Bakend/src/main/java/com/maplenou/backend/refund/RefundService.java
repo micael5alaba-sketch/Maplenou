@@ -78,6 +78,27 @@ public class RefundService {
         return true;
     }
 
+    /** Remboursement d'un retour/d'une réclamation accepté : prix des produits (promo déduite), sans la livraison. */
+    @Transactional
+    public boolean createForReturn(SubOrder so, String reasonText) {
+        if (refundRepository.existsBySubOrderIdAndReasonCode(so.getId(), RefundReason.RETURN_APPROVED)) {
+            return false;
+        }
+        Instant now = Instant.now();
+        BigDecimal amount = paidAmountFor(so).subtract(so.getDeliveryFee()).max(BigDecimal.ZERO);
+        refundRepository.save(OrderRefund.builder()
+                .orderId(so.getOrder().getId())
+                .subOrderId(so.getId())
+                .buyerId(so.getOrder().getBuyer().getId())
+                .amount(amount)
+                .reasonCode(RefundReason.RETURN_APPROVED)
+                .reasonText(reasonText)
+                .createdAt(now)
+                .dueAt(now.plus(REFUND_DELAY))
+                .build());
+        return true;
+    }
+
     @Transactional(readOnly = true)
     public Page<RefundResponse> list(OrderRefundStatus status, Pageable pageable) {
         Page<OrderRefund> page = status == null

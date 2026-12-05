@@ -364,7 +364,7 @@ class OrderLifecycleIntegrationTest extends AbstractIntegrationTest {
     @Order(9)
     void returnRequestRejectedKeepsSubOrderEligibleForPayout() throws Exception {
         JsonNode created = post("/api/return-requests",
-                new CreateReturnRequest(subOrderId, "Produit non conforme à la description", ProductCondition.GOOD),
+                new CreateReturnRequest(subOrderId, "Produit non conforme à la description", ProductCondition.GOOD, null, null, java.util.List.of("https://res.cloudinary.com/demo/image/upload/v1/r.jpg")),
                 buyerToken, 201);
         returnRequestId = UUID.fromString(created.get("id").asText());
 
@@ -586,7 +586,7 @@ class OrderLifecycleIntegrationTest extends AbstractIntegrationTest {
                         "https://res.cloudinary.com/demo/image/upload/v1/proofs/sig.jpg", null), agentToken, 200);
 
         JsonNode created = post("/api/return-requests",
-                new CreateReturnRequest(thisSubOrderId, "Le client a changé d'avis sur ce produit", ProductCondition.NEW),
+                new CreateReturnRequest(thisSubOrderId, "Le client a changé d'avis sur ce produit", ProductCondition.NEW, null, null, java.util.List.of("https://res.cloudinary.com/demo/image/upload/v1/r.jpg")),
                 buyerToken, 201);
         UUID thisReturnId = UUID.fromString(created.get("id").asText());
 
@@ -600,7 +600,7 @@ class OrderLifecycleIntegrationTest extends AbstractIntegrationTest {
 
         JsonNode afterVariant = get("/api/products/" + productSlug, null, 200);
         int stockAfter = afterVariant.get("variants").get(0).get("stockQuantity").asInt();
-        assertEquals(stockBefore + 2, stockAfter, "le stock doit être restauré après un retour approuvé");
+        assertEquals(stockBefore, stockAfter, "une réclamation acceptée ne remet pas le stock en vente (seul un retour Électronique le fait)");
 
         // Conserver pour le cleanup
         order3Id = thisOrderId;

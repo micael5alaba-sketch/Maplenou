@@ -19,6 +19,8 @@ public enum Permission {
     RETURNS_READ, RETURNS_WRITE,
     /** Remboursements acheteurs : lecture (support, auditeur) ; paiement effectif : Super Admin uniquement. */
     REFUNDS_READ, REFUNDS_WRITE,
+    /** Moderation des annonces signalees (produits interdits). */
+    MODERATION_READ, MODERATION_WRITE,
 
     COURIERS_READ, COURIERS_WRITE,
     COURIER_EARNINGS_READ,

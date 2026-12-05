@@ -66,6 +66,37 @@ public class ReturnRequest {
     @Builder.Default
     private RefundStatus refundStatus = RefundStatus.PENDING;
 
+    /** RETURN (Électronique défectueux) ou CLAIM (réclamation, toutes catégories). */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    @Builder.Default
+    private ReturnKind kind = ReturnKind.CLAIM;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "claim_type", nullable = false, length = 30)
+    @Builder.Default
+    private ClaimType claimType = ClaimType.NOT_AS_DESCRIBED;
+
+    /** Photos fournies par l'acheteur, une adresse par ligne. */
+    @Column(name = "photo_urls", columnDefinition = "TEXT")
+    private String photoUrls;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "return_fee_payer", length = 20)
+    private ReturnFeePayer returnFeePayer;
+
+    @Column(name = "seller_contested_at")
+    private Instant sellerContestedAt;
+
+    @Column(name = "seller_contest_note", columnDefinition = "TEXT")
+    private String sellerContestNote;
+
+    @Column(name = "contest_closed_at")
+    private Instant contestClosedAt;
+
+    @Column(name = "contest_final_note", columnDefinition = "TEXT")
+    private String contestFinalNote;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

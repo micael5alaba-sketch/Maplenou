@@ -11,6 +11,7 @@ import com.maplenou.backend.notification.NotificationService;
 import com.maplenou.backend.order.SubOrder;
 import com.maplenou.backend.order.SubOrderRepository;
 import com.maplenou.backend.order.SubOrderStatus;
+import com.maplenou.backend.refund.RefundService;
 import com.maplenou.backend.sellerfee.SellerFeeService;
 import com.maplenou.backend.returns.dto.CreateReturnRequest;
 import com.maplenou.backend.returns.dto.DecideReturnRequest;
@@ -39,8 +40,11 @@ public class ReturnRequestService {
     private final NotificationService notificationService;
     private final AuditService auditService;
     private final SellerFeeService sellerFeeService;
+    private final RefundService refundService;
 
-    private static final int RETURN_WINDOW_DAYS = 30;
+    /** Retours et réclamations : 3 jours calendaires après la livraison (politique de retour, articles 2 et 4). */
+    private static final int RETURN_WINDOW_DAYS = 3;
+    private static final java.time.Duration CONTEST_WINDOW = java.time.Duration.ofHours(48);
 
     // ── Acheteur ──────────────────────────────────────────────────────────────
 
@@ -54,6 +58,21 @@ public class ReturnRequestService {
      */
     @Transactional
     public ReturnRequestResponse create(User buyer, CreateReturnRequest request) {
+        return create(buyer, request, false);
+    }
+
+    /** {@code requirePhotos} : vrai pour l'acheteur lui-même (au moins une photo), faux quand un agent du support saisit pour lui. */
+    @Transactional
+    public ReturnRequestResponse create(User buyer, CreateReturnRequest request, boolean requirePhotos) {
+        java.util.List<String> photos = request.photoUrls() == null ? java.util.List.of() : request.photoUrls();
+        if (requirePhotos && photos.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Ajoutez au moins une photo du problème");
+        }
+        if (photos.stream().anyMatch(u -> u == null || !u.startsWith("https://"))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Adresse de photo invalide");
+        }
+        ReturnKind kind = request.kind() == null ? ReturnKind.CLAIM : request.kind();
+        ClaimType claimType = request.claimType() == null ? ClaimType.NOT_AS_DESCRIBED : request.claimType();
 
         SubOrder subOrder = subOrderRepository.findByIdWithDetails(request.subOrderId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sous-commande introuvable"));
@@ -69,6 +88,16 @@ public class ReturnRequestService {
             throw new ApiException(HttpStatus.BAD_REQUEST,
                     "Un retour n'est possible que sur une sous-commande livrée (statut actuel : "
                     + subOrder.getStatus() + ")");
+        }
+
+        if (kind == ReturnKind.RETURN) {
+            boolean allElectronics = !subOrder.getItems().isEmpty() && subOrder.getItems().stream()
+                    .allMatch(i -> i.getProductVariant() != null && isElectronics(i.getProductVariant().getProduct().getCategory()));
+            if (!allElectronics || claimType != ClaimType.DEFECTIVE) {
+                throw new ApiException(HttpStatus.BAD_REQUEST,
+                        "Un retour n'est possible que pour un produit Électronique défectueux. "
+                                + "Pour les autres cas, faites une réclamation.");
+            }
         }
 
         // Un seul retour par sous-commande
@@ -104,6 +133,9 @@ public class ReturnRequestService {
                 .returnDeadline(returnDeadline)
                 .reason(request.reason())
                 .productCondition(request.productCondition())
+                .kind(kind)
+                .claimType(claimType)
+                .photoUrls(photos.isEmpty() ? null : String.join("\n", photos))
                 .refundStatus(RefundStatus.PENDING)
                 .build();
 
@@ -197,8 +229,14 @@ public class ReturnRequestService {
         if (request.decision() == ReturnDecision.APPROVED) {
             returnRequest.setRefundStatus(RefundStatus.PROCESSING);
 
-            // Restaurer le stock pour chaque article de la sous-commande
-            subOrder.getItems().forEach(item -> {
+            // Frais de collecte/retour : défaut selon le motif (article 8 de la politique de retour)
+            returnRequest.setReturnFeePayer(request.returnFeePayer() != null ? request.returnFeePayer()
+                    : returnRequest.getClaimType() == ClaimType.DAMAGED ? ReturnFeePayer.MAPLENOU
+                    : ReturnFeePayer.SELLER);
+            refundService.createForReturn(subOrder, "Retour/réclamation accepté : " + returnRequest.getClaimType());
+
+            // Restaurer le stock seulement si le produit est vraiment rendu au vendeur (retour), pas pour une réclamation
+            if (returnRequest.getKind() == ReturnKind.RETURN) subOrder.getItems().forEach(item -> {
                 if (item.getProductVariant() != null) {
                     variantRepository.incrementStock(
                             item.getProductVariant().getId(),
@@ -238,6 +276,47 @@ public class ReturnRequestService {
         return reload(returnRequest.getId());
     }
 
+    // ── Contestation par le vendeur (48 h) ───────────────────────────────────
+
+    /** Vendeur : conteste une décision prise par Maplenou, dans les 48 h suivant la décision. */
+    @Transactional
+    public ReturnRequestResponse contest(User seller, UUID returnId, String note, String ip) {
+        ReturnRequest r = getWithDetailsOrThrow(returnId);
+        var shop = shopRepository.findByOwnerId(seller.getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "Vous n'avez pas de boutique active"));
+        if (!r.getSubOrder().getShop().getId().equals(shop.getId())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Ce retour ne concerne pas votre boutique");
+        }
+        if (r.getDecision() == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "Cette demande n'a pas encore été décidée");
+        }
+        if (r.getSellerContestedAt() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "Cette décision a déjà été contestée");
+        }
+        if (Instant.now().isAfter(r.getDecidedAt().plus(CONTEST_WINDOW))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Le délai de 48 h pour contester est dépassé");
+        }
+        r.setSellerContestedAt(Instant.now());
+        r.setSellerContestNote(note);
+        returnRepository.save(r);
+        auditService.log(seller.getId(), AuditAction.RETURN_CONTESTED, "RETURN_REQUEST", returnId, "Contestation du vendeur", ip);
+        return reload(returnId);
+    }
+
+    /** Admin : clôture une contestation avec la décision finale de Maplenou (communiquée aux parties). */
+    @Transactional
+    public ReturnRequestResponse closeContest(User admin, UUID returnId, String finalNote, String ip) {
+        ReturnRequest r = getWithDetailsOrThrow(returnId);
+        if (r.getSellerContestedAt() == null || r.getContestClosedAt() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "Aucune contestation en attente sur cette demande");
+        }
+        r.setContestClosedAt(Instant.now());
+        r.setContestFinalNote(finalNote);
+        returnRepository.save(r);
+        auditService.log(admin.getId(), AuditAction.RETURN_CONTEST_CLOSED, "RETURN_REQUEST", returnId, finalNote, ip);
+        return reload(returnId);
+    }
+
     // ── Admin ─────────────────────────────────────────────────────────────────
 
     /** Admin : liste les retours en attente de décision. */
@@ -255,6 +334,14 @@ public class ReturnRequestService {
     }
 
     // ── Privé ─────────────────────────────────────────────────────────────────
+
+    private static boolean isElectronics(com.maplenou.backend.catalog.Category category) {
+        for (var c = category; c != null; c = c.getParent()) {
+            String n = java.text.Normalizer.normalize(c.getName().toLowerCase(), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+            if (n.contains("electronique")) return true;
+        }
+        return false;
+    }
 
     private ReturnRequest getWithDetailsOrThrow(UUID id) {
         return returnRepository.findByIdWithDetails(id)

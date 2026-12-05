@@ -9,5 +9,7 @@ public enum RefundReason {
     /** Demande d'annulation acceptée par l'admin après l'acceptation du vendeur. */
     CANCELLATION_APPROVED,
     /** Annulation décidée par l'admin (délai d'acceptation dépassé, produit interdit, erreur de prix...). */
-    ADMIN_CANCELLED
+    ADMIN_CANCELLED,
+    /** Retour ou réclamation accepté (prix des produits, sans la livraison). */
+    RETURN_APPROVED
 }
