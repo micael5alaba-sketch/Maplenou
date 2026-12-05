@@ -81,7 +81,7 @@ public class ResellerLinkService {
 
         // Borne basse volontairement large sur le prix de base ; l'éligibilité exacte (prix affiché,
         // commission incluse) est vérifiée produit par produit juste après.
-        long minBase = Math.max(1, (long) Math.floor(settings.getMinUnitPrice() / 1.06));
+        long minBase = Math.max(1, settings.getMinUnitPrice());
         StringBuilder jpql = new StringBuilder("select p from Product p join fetch p.shop s "
                 + "where p.status = :status and p.deleted = false and s.status = :shopStatus "
                 + "and p.basePrice >= :minBase");
@@ -96,10 +96,11 @@ public class ResellerLinkService {
         List<Product> products = query.getResultList();
 
         List<CatalogItem> items = products.stream()
-                .filter(p -> ResellerCommissionCalculator.isEligible(unitPriceOf(p), settings))
+                .filter(p -> ResellerCommissionCalculator.isEligible(basePriceOf(p), settings))
                 .map(p -> {
                     long price = unitPriceOf(p);
-                    var calc = ResellerCommissionCalculator.compute(price, settings);
+                    var calc = ResellerCommissionCalculator.compute(basePriceOf(p),
+                            CommissionService.rateFor(CommissionService.categoryOf(p.getShop())), settings);
                     Optional<ResellerReferralLink> link = linkRepository.findByPartnerIdAndProductId(partner.getId(), p.getId());
                     return new CatalogItem(p.getId(), p.getName(), p.getShop().getName(),
                             p.getImages().isEmpty() ? null : p.getImages().get(0).getUrl(), price,
@@ -236,7 +237,12 @@ public class ResellerLinkService {
         if (eligibilityRepository.findById(product.getId()).map(ResellerProductEligibility::isExcluded).orElse(false)) {
             return false;
         }
-        return ResellerCommissionCalculator.isEligible(unitPriceOf(product), settings);
+        return ResellerCommissionCalculator.isEligible(basePriceOf(product), settings);
+    }
+
+    /** L'éligibilité et la commission se calculent sur le prix de base (celui du vendeur), pas sur le prix affiché. */
+    static long basePriceOf(Product p) {
+        return p.getBasePrice().setScale(0, java.math.RoundingMode.HALF_UP).longValue();
     }
 
     static long unitPriceOf(Product p) {

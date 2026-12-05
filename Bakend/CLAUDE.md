@@ -121,8 +121,18 @@ gardent leurs anciens montants, jamais réécrits).
   → **recommandation retenue : après `SubOrder.DELIVERED`**, pas après `PAID` (évite d'avoir à
   réclamer de l'argent à un vendeur en cas de remboursement).
 
-### Retour / remboursement
-- Fenêtre de **30 jours après livraison**.
+### Retour / remboursement (mis à jour le 01/12/2026)
+- Fenêtre de **3 jours calendaires après livraison**, photos obligatoires (acheteur) ; retour standard =
+  Électronique défectueux uniquement (`ReturnKind.RETURN`), réclamation (`CLAIM`) pour toutes les catégories ;
+  contestation vendeur sous 48 h ; remboursement = prix des produits sans livraison (`RefundService.createForReturn`),
+  frais de retour enregistrés (`ReturnFeePayer`). Tout remboursement passe par le registre `order_refunds`
+  (paiement manuel, « marquer remboursé » par le Super Admin).
+- Livraison : 300 FCFA + 100 FCFA/km de route estimée (vol d'oiseau x 1,3), zone Grand Lomé -> Dague (rayon 35 km),
+  photo de preuve obligatoire, échec = cause + attente de 15 min + 2 tentatives (`app.delivery.*`).
+- Commission du partenaire revendeur : prix de BASE x taux de la catégorie du vendeur, part de 25 %, jamais
+  réduite par une promotion (`ResellerCommissionCalculator`). Produits interdits : filtre `ProhibitedProductsGuard`
+  + signalements (`moderation/`).
+- (Ancien texte, avant la mise à jour) fenêtre de 30 jours après livraison.
 - Entité `ReturnRequest` à créer avec : `delivery_date`, `return_deadline`, `requested_at`,
   `reason`, `product_condition`, `decision`, `decided_at`, `refund_status`.
 - Conditions précises de remboursement non définies → décision manuelle vendeur/admin au cas par

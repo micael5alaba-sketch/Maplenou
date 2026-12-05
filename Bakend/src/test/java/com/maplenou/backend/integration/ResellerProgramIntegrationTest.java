@@ -162,7 +162,7 @@ class ResellerProgramIntegrationTest extends AbstractIntegrationTest {
             if (pid.equals(productId.toString())) {
                 foundEligible = true;
                 assertEquals(10500, item.get("unitPrice").asLong());
-                assertEquals(79, item.get("partnerShare").asLong()); // 3 % de 10 500 = 315 ; 25 % = 78,75 -> 79
+                assertEquals(125, item.get("partnerShare").asLong()); // 5 % de la base 10 000 = 500 ; 25 % = 125
             }
         }
         // Le catalogue est paginé et trié du plus récent : le produit créé ici est en tête.
@@ -209,15 +209,15 @@ class ResellerProgramIntegrationTest extends AbstractIntegrationTest {
         assertEquals(2, commissions.get("content").size(), "une commission par unité");
         for (JsonNode c : commissions.get("content")) {
             assertEquals("PENDING", c.get("status").asText());
-            assertEquals(10500, c.get("unitPrice").asLong());
-            assertEquals(315, c.get("maplenouCommission").asLong());
-            assertEquals(79, c.get("partnerShare").asLong());
+            assertEquals(10000, c.get("unitPrice").asLong());
+            assertEquals(500, c.get("maplenouCommission").asLong());
+            assertEquals(125, c.get("partnerShare").asLong());
             assertFalse(c.has("commissionRate"), "le taux de commission Maplenou n est jamais montre au partenaire");
             assertFalse(c.has("maplenouShare"));
         }
         JsonNode wallet = get("/api/reseller/wallet", partnerToken, 200);
         assertEquals(0, wallet.get("available").asLong());
-        assertEquals(158, wallet.get("pending").asLong());
+        assertEquals(250, wallet.get("pending").asLong());
     }
 
     @Test
@@ -240,9 +240,9 @@ class ResellerProgramIntegrationTest extends AbstractIntegrationTest {
                         "https://res.cloudinary.com/demo/image/upload/v1/proofs/p.jpg", "ok"), agentToken, 200);
 
         JsonNode wallet = get("/api/reseller/wallet", partnerToken, 200);
-        assertEquals(158, wallet.get("available").asLong());
+        assertEquals(250, wallet.get("available").asLong());
         assertEquals(0, wallet.get("pending").asLong());
-        assertEquals(158, wallet.get("totalEarned").asLong());
+        assertEquals(250, wallet.get("totalEarned").asLong());
         for (JsonNode c : get("/api/reseller/commissions", partnerToken, 200).get("content")) {
             assertEquals("CREDITED", c.get("status").asText());
         }
@@ -271,7 +271,7 @@ class ResellerProgramIntegrationTest extends AbstractIntegrationTest {
         int checked = 0;
         for (JsonNode c : get("/api/admin/resellers/commissions?size=100", superToken, 200).get("content")) {
             if (partnerProfileId().equals(c.get("partnerId").asText())) {
-                assertEquals(79, c.get("partnerShare").asLong());
+                assertEquals(125, c.get("partnerShare").asLong());
                 assertEquals(version, c.get("settingsVersion").asInt());
                 checked++;
             }
@@ -290,7 +290,7 @@ class ResellerProgramIntegrationTest extends AbstractIntegrationTest {
     @Order(9)
     void withdrawalRulesReserveCircuitAndFees() throws Exception {
         // Sous le minimum
-        post("/api/reseller/withdrawals", Map.of("amount", 158, "method", "MIX_BY_YAS", "paymentPhone", "+22890000001"), partnerToken, 400);
+        post("/api/reseller/withdrawals", Map.of("amount", 250, "method", "MIX_BY_YAS", "paymentPhone", "+22890000001"), partnerToken, 400);
         // Solde insuffisant
         post("/api/reseller/withdrawals", Map.of("amount", 3000, "method", "MIX_BY_YAS", "paymentPhone", "+22890000001"), partnerToken, 409);
 
@@ -305,7 +305,7 @@ class ResellerProgramIntegrationTest extends AbstractIntegrationTest {
         // Rejouer la même clé n'écrit pas deux fois
         post("/api/admin/resellers/" + partnerProfileId() + "/adjustments",
                 Map.of("amount", 5000, "reason", "Bonus de test", "requestKey", key), superToken, 201);
-        assertEquals(5158, get("/api/reseller/wallet", partnerToken, 200).get("available").asLong());
+        assertEquals(5250, get("/api/reseller/wallet", partnerToken, 200).get("available").asLong());
 
         JsonNode w = post("/api/reseller/withdrawals",
                 Map.of("amount", 3000, "method", "MOOV_AFRICA", "paymentPhone", "+22890000001"), partnerToken, 201);
@@ -316,7 +316,7 @@ class ResellerProgramIntegrationTest extends AbstractIntegrationTest {
         // Une seule demande en cours
         post("/api/reseller/withdrawals", Map.of("amount", 3000, "method", "MOOV_AFRICA", "paymentPhone", "+22890000001"), partnerToken, 409);
         JsonNode reserved = get("/api/reseller/wallet", partnerToken, 200);
-        assertEquals(2158, reserved.get("available").asLong());
+        assertEquals(2250, reserved.get("available").asLong());
         assertEquals(3000, reserved.get("reserved").asLong());
 
         // Circuit : le support prépare et soumet, ne peut pas approuver
@@ -336,7 +336,7 @@ class ResellerProgramIntegrationTest extends AbstractIntegrationTest {
         assertEquals(90, paid.get("feeAmount").asLong());
         JsonNode after = get("/api/reseller/wallet", partnerToken, 200);
         assertEquals(0, after.get("reserved").asLong());
-        assertEquals(2158, after.get("available").asLong());
+        assertEquals(2250, after.get("available").asLong());
         assertEquals(3000, after.get("totalPaid").asLong());
         assertEquals(90, after.get("totalFees").asLong());
         // Historique complet du retrait
@@ -358,7 +358,7 @@ class ResellerProgramIntegrationTest extends AbstractIntegrationTest {
         assertEquals("REJECTED", rejected.get("status").asText());
         JsonNode wallet = get("/api/reseller/wallet", partnerToken, 200);
         assertEquals(0, wallet.get("reserved").asLong());
-        assertEquals(4158, wallet.get("available").asLong());
+        assertEquals(4250, wallet.get("available").asLong());
     }
 
     @Test
@@ -371,7 +371,7 @@ class ResellerProgramIntegrationTest extends AbstractIntegrationTest {
         post("/api/reseller/links", Map.of("productId", productId.toString()), partnerToken, 403);
         post("/api/reseller/withdrawals", Map.of("amount", 3000, "method", "MIX_BY_YAS", "paymentPhone", "+22890000001"), partnerToken, 403);
         // Le portefeuille reste consultable
-        assertEquals(4158, get("/api/reseller/wallet", partnerToken, 200).get("available").asLong());
+        assertEquals(4250, get("/api/reseller/wallet", partnerToken, 200).get("available").asLong());
         // Un clic sur le lien d'un partenaire suspendu n'est pas valide
         assertFalse(post("/api/reseller/clicks", Map.of("code", linkCode, "visitorId", "v-x-" + rand), null, 200).get("valid").asBoolean());
         patch("/api/admin/resellers/" + id + "/reactivate", Map.of("reason", "Contrôle terminé"), support.token(), 200);

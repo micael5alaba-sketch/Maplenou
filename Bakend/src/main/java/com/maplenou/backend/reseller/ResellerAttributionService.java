@@ -82,13 +82,8 @@ public class ResellerAttributionService {
                 }, buyer.getId(), Timestamp.from(now));
         if (best.isEmpty()) return;
 
-        // 2. Part de remise à répartir sur les lignes (au prorata du sous-total produits).
-        BigDecimal subtotals = order.getSubOrders().stream().map(SubOrder::getSubtotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal discount = order.getDiscountAmount() == null ? BigDecimal.ZERO : order.getDiscountAmount();
-        BigDecimal keep = subtotals.signum() == 0 ? BigDecimal.ONE
-                : BigDecimal.ONE.subtract(discount.divide(subtotals, 10, RoundingMode.HALF_UP)).max(BigDecimal.ZERO);
-
+        // 2. Les promotions sont financées par Maplenou : elles ne réduisent jamais la commission du partenaire,
+        //    calculée sur le prix de base au taux de la catégorie du vendeur (figé sur la sous-commande).
         for (SubOrder so : order.getSubOrders()) {
             for (SubOrderItem item : so.getItems()) {
                 if (item.getProductVariant() == null) continue;
@@ -100,9 +95,9 @@ public class ResellerAttributionService {
                 if (partner == null || !partner.isActivePartner()
                         || partner.getUser().getId().equals(buyer.getId())) continue;
 
-                long unitPrice = item.getUnitPrice().multiply(keep).setScale(0, RoundingMode.HALF_UP).longValue();
+                long unitPrice = item.getBaseUnitPrice().setScale(0, RoundingMode.HALF_UP).longValue();
                 if (!ResellerCommissionCalculator.isEligible(unitPrice, settings)) continue;
-                var calc = ResellerCommissionCalculator.compute(unitPrice, settings);
+                var calc = ResellerCommissionCalculator.compute(unitPrice, so.getCommissionRate(), settings);
 
                 ResellerAttribution attribution = attributionRepository.save(ResellerAttribution.builder()
                         .orderItemId(item.getId()).partnerId(partner.getId()).productId(productId)

@@ -178,12 +178,12 @@ class ResellerScenariosIntegrationTest extends AbstractIntegrationTest {
         categoryId = UUID.fromString(post("/api/categories", new CreateCategoryRequest("Cat Sc " + rand, null, null, null), superToken, 201).get("id").asText());
         addressId = UUID.fromString(post("/api/users/me/addresses", new CreateAddressRequest("Maison", "Lomé", "Bè", "detail", 6.13, 1.22, true), buyerToken, 201).get("id").asText());
 
-        // Prix de base choisis pour que le prix AFFICHE (commission integree 5 %) tombe pile sur le seuil visé
-        createProduct("p2499", "2380");   // 2 380 + 119 = 2 499
-        createProduct("p2500", "2381");   // 2 381 + 119 = 2 500
-        createProduct("p10000", "9524");  // 9 524 + 476 = 10 000
-        createProduct("p10001", "9525");  // 9 525 + 476 = 10 001
-        createProduct("p15000", "14286"); // 14 286 + 714 = 15 000
+        // L'eligibilite et la commission portent sur le PRIX DE BASE (seuil 2 500 FCFA)
+        createProduct("p2499", "2499");
+        createProduct("p2500", "2500");
+        createProduct("p10000", "10000");
+        createProduct("p10001", "10001");
+        createProduct("p15000", "15000");
 
         profileA = post("/api/reseller/apply", Map.of("acceptTerms", true), partnerAToken, 201).get("id").asText();
         profileB = post("/api/reseller/apply", Map.of("acceptTerms", true), partnerBToken, 201).get("id").asText();
@@ -230,24 +230,24 @@ class ResellerScenariosIntegrationTest extends AbstractIntegrationTest {
         List<JsonNode> c10000 = commissions(partnerAToken, "p10000");
         assertEquals(3, c10000.size());
         for (JsonNode c : c10000) {
-            assertEquals(10000, c.get("unitPrice").asLong());
+            assertEquals(10000, c.get("unitPrice").asLong(), "prix de base");
             assertEquals(500, c.get("maplenouCommission").asLong());
             assertEquals(125, c.get("partnerShare").asLong());
             assertEquals("CREDITED", c.get("status").asText());
             assertFalse(c.has("commissionRate"), "scenario 33");
         }
-        // 6 : 10 001 FCFA -> 3 % = 300, part 75 (la bascule de palier se fait strictement au-dessus de 10 000)
+        // 6 : base 10 001 FCFA -> 5 % = 500 (arrondi), part 125 : meme taux, la categorie du vendeur ne depend pas du prix de la ligne
         JsonNode c10001 = commissions(partnerAToken, "p10001").get(0);
         assertEquals(10001, c10001.get("unitPrice").asLong());
-        assertEquals(300, c10001.get("maplenouCommission").asLong());
-        assertEquals(75, c10001.get("partnerShare").asLong());
-        // 7 : 15 000 FCFA -> 450, part 113 ; 9 : les frais de livraison ne sont pas dans le prix retenu
+        assertEquals(500, c10001.get("maplenouCommission").asLong());
+        assertEquals(125, c10001.get("partnerShare").asLong());
+        // 7 : base 15 000 FCFA -> 750, part 188 ; 9 : les frais de livraison ne comptent pas
         JsonNode c15000 = commissions(partnerAToken, "p15000").get(0);
         assertEquals(15000, c15000.get("unitPrice").asLong());
-        assertEquals(450, c15000.get("maplenouCommission").asLong());
-        assertEquals(113, c15000.get("partnerShare").asLong());
-        // 15 + 29 : credit a la livraison, commissions independantes : 3x125 + 75 + 113
-        assertEquals(3 * 125 + 75 + 113, available(partnerAToken));
+        assertEquals(750, c15000.get("maplenouCommission").asLong());
+        assertEquals(188, c15000.get("partnerShare").asLong());
+        // 15 + 29 : credit a la livraison, commissions independantes : 3x125 + 125 + 188
+        assertEquals(3 * 125 + 125 + 188, available(partnerAToken));
         // 12 : le produit du partenaire B n'a rien donne a A, et B est credite seul (2 500 -> 125, part 31)
         assertTrue(commissions(partnerAToken, "p2500").isEmpty());
         JsonNode cB = commissions(partnerBToken, "p2500").get(0);
@@ -317,12 +317,15 @@ class ResellerScenariosIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     @Order(8)
-    void scenario8_discountedPriceBelowMinimumGivesNoCommission() throws Exception {
+    void scenario8_promoNeverReducesPartnerCommission() throws Exception {
         post("/api/promo-codes", new CreatePromoCodeRequest("SC" + rand, PromoScopeType.PLATFORM, null, new BigDecimal("10.00"), null, null, null), superToken, 201);
         String tok = click(codesA.get("p2500"), "vd1", buyerToken);
         int before = commissions(partnerAToken, "p2500").size();
-        order("p2500", 1, List.of(tok), "SC" + rand); // 2 500 - 10 % = 2 250 < 2 500
-        assertEquals(before, commissions(partnerAToken, "p2500").size());
+        order("p2500", 1, List.of(tok), "SC" + rand); // promo financee par Maplenou : la base reste 2 500
+        List<JsonNode> after = commissions(partnerAToken, "p2500");
+        assertEquals(before + 1, after.size());
+        assertEquals(2500, after.get(0).get("unitPrice").asLong());
+        assertEquals(31, after.get(0).get("partnerShare").asLong());
         cancelPendingOrders();
     }
 
@@ -371,7 +374,7 @@ class ResellerScenariosIntegrationTest extends AbstractIntegrationTest {
         // 24 : la commission deja en attente est creditee si la livraison est validee
         long bBefore = available(partnerBToken);
         deliver(o);
-        assertEquals(bBefore + 75, available(partnerBToken));
+        assertEquals(bBefore + 125, available(partnerBToken));
         patch("/api/admin/resellers/" + profileB + "/reactivate", Map.of("reason", "ok"), support.token(), 200);
         cancelPendingOrders();
     }

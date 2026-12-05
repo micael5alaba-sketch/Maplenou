@@ -459,3 +459,19 @@ Maplenou ne les reprend pas. Le Super Admin Maplenou (compte `ADMIN`, reconnu co
 - **Première connexion obligatoire d'abord** : le service client refuse (`ONBOARDING_REQUIRED`) un compte du personnel
   qui n'a pas changé son mot de passe provisoire ou, hors Super Admin, activé la MFA — même règle que le back-office
   Maplenou (`StaffOnboardingFilter`). L'agent termine donc sa première connexion dans le back-office Maplenou.
+
+## Mises à jour du 01/12/2026 (commandes, livraison, retours, partenaires)
+
+- **Commandes** : le vendeur a 6 h pour accepter ou refuser une commande payée, puis 24 h pour la préparer ; l'acheteur
+  annule librement avant l'acceptation (remboursement intégral) ou demande l'annulation ensuite (examinée par l'admin).
+  Les remboursements sont suivis dans « Remboursements acheteurs » ; l'argent est rendu à la main puis marqué remboursé.
+- **Livraison** : frais = 300 FCFA + 100 FCFA par km (réglables : DELIVERY_BASE_FEE, DELIVERY_PER_KM_FEE,
+  DELIVERY_ROAD_FACTOR) ; zone limitée par DELIVERY_ZONE_RADIUS_KM ; photo de preuve obligatoire ; en cas d'échec le livreur
+  indique la cause, attend 15 minutes si l'acheteur est absent, 2 tentatives au maximum.
+- **Retours et réclamations** : 3 jours après la livraison, avec photos ; retour réservé à l'Électronique défectueux ;
+  contestation du vendeur sous 48 h ; remboursement du prix des produits (sans la livraison).
+- **Produits interdits** : blocage à la publication (PROHIBITED_KEYWORDS), bouton « Signaler cette annonce », page admin
+  « Annonces signalées » (retirer l'annonce ou classer le signalement).
+- **Partenaires revendeurs** : commission calculée sur le prix de base au taux de la catégorie du vendeur ; part du partenaire
+  de 25 % ; les promotions ne la réduisent pas ; produits éligibles dès 2 500 FCFA de prix de base.
+- **Documents légaux** : consultables dans l'application ; l'âge minimum est de 18 ans (date de naissance à l'inscription).
