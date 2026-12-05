@@ -94,7 +94,7 @@ export default function DeliveryPricingPage() {
     <div>
       <PageHeader
         title="Tarification livraison"
-        subtitle="Barème par distance réelle (boutique ↔ acheteur, calculée automatiquement par GPS) — plus de zones à gérer : juste un prix par tranche de kilomètres."
+        subtitle="Depuis le 01/12/2026, le prix de livraison est calculé automatiquement : 300 FCFA + 100 FCFA par km de route (distance estimée par GPS), limité au Grand Lomé jusqu'à Dagué. Les paliers ci-dessous ne sont plus utilisés pour le calcul ; les montants se règlent côté serveur (DELIVERY_BASE_FEE, DELIVERY_PER_KM_FEE, DELIVERY_ZONE_RADIUS_KM)."
       />
 
       <Card className="mb-6 max-w-2xl">

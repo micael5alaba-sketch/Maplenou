@@ -73,9 +73,31 @@ class _CourierDeliveryConfirmationScreenState extends State<CourierDeliveryConfi
   }
 
   Future<void> _reportFailure() async {
+    const reasons = {
+      'BUYER_ABSENT': 'Acheteur absent (attendre 15 minutes)',
+      'BUYER_UNREACHABLE': 'Acheteur injoignable (attendre 15 minutes)',
+      'BUYER_REFUSED': 'Acheteur refuse le colis',
+      'WRONG_ADDRESS': 'Adresse introuvable',
+      'OTHER': 'Autre cause',
+    };
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text("Cause de l'échec"),
+        children: [
+          for (final entry in reasons.entries)
+            SimpleDialogOption(onPressed: () => Navigator.pop(context, entry.key), child: Text(entry.value)),
+        ],
+      ),
+    );
+    if (reason == null) return;
     setState(() => _isSubmitting = true);
     try {
-      await _deliveryService.reportFailure(widget.deliveryId, reason: 'Signalé par le livreur depuis l\'application');
+      // Acheteur absent / injoignable : l'arrivée est enregistrée, puis le serveur impose 15 minutes d'attente.
+      if (reason == 'BUYER_ABSENT' || reason == 'BUYER_UNREACHABLE') {
+        await _deliveryService.markArrived(widget.deliveryId);
+      }
+      await _deliveryService.reportFailure(widget.deliveryId, failureReason: reason);
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const CourierDashboardScreen()),

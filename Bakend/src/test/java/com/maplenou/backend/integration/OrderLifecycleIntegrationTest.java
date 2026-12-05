@@ -582,7 +582,7 @@ class OrderLifecycleIntegrationTest extends AbstractIntegrationTest {
         patch("/api/deliveries/" + thisDeliveryId + "/status",
                 new UpdateDeliveryRequest(DeliveryStatus.IN_TRANSIT, null, null, null), agentToken, 200);
         patch("/api/deliveries/" + thisDeliveryId + "/status",
-                new UpdateDeliveryRequest(DeliveryStatus.DELIVERED, ProofType.SIGNATURE,
+                new UpdateDeliveryRequest(DeliveryStatus.DELIVERED, ProofType.PHOTO,
                         "https://res.cloudinary.com/demo/image/upload/v1/proofs/sig.jpg", null), agentToken, 200);
 
         JsonNode created = post("/api/return-requests",

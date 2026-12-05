@@ -74,6 +74,7 @@ public class NotificationService {
             case "IN_DELIVERY"      -> "Votre commande de « " + shopName + " » est en cours de livraison !";
             case "DELIVERED"        -> "Votre commande de « " + shopName + " » a été livrée. Bon shopping !";
             case "CANCELLED"        -> "Votre commande chez « " + shopName + " » a été annulée.";
+            case "DELIVERY_FAILED"  -> "La livraison de votre commande de « " + shopName + " » n'a pas pu aboutir. Maplenou vous contacte pour une nouvelle tentative.";
             default                 -> null;
         };
         if (body == null) return;

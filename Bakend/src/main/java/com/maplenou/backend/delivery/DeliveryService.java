@@ -39,6 +39,11 @@ public class DeliveryService {
     private final DeliveryDispatchService dispatchService;
     private final DeliveryDeclineRepository declineRepository;
 
+    @org.springframework.beans.factory.annotation.Value("${app.delivery.buyer-wait-minutes:15}")
+    private long buyerWaitMinutes;
+    @org.springframework.beans.factory.annotation.Value("${app.delivery.max-attempts:2}")
+    private int maxAttempts;
+
     // ----- Admin -----
 
     /**
@@ -124,6 +129,12 @@ public class DeliveryService {
             throw new ApiException(HttpStatus.CONFLICT,
                     "Ce livreur n'a pas encore tous ses documents validés par l'admin — "
                             + "impossible de lui affecter une livraison.");
+        }
+
+        if (delivery.getStatus() == DeliveryStatus.FAILED && delivery.getAttemptCount() >= maxAttempts) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "Les " + maxAttempts + " tentatives de livraison ont échoué : "
+                            + "annulez la commande (et remboursez) ou contactez l'acheteur.");
         }
 
         // PENDING/FAILED : affectation ; ASSIGNED (pas encore démarrée) : réaffectation par l'admin,
@@ -267,6 +278,23 @@ public class DeliveryService {
         return new NavigationResponse(deliveryId, pickup, dropoff, courierEarningService.estimateCourierAmount(delivery));
     }
 
+    /** Livreur : arrivé chez l'acheteur — l'attente de 15 minutes commence. */
+    @Transactional
+    public DeliveryResponse markArrived(User agent, UUID deliveryId) {
+        Delivery delivery = getDeliveryWithDetailsOrThrow(deliveryId);
+        if (delivery.getAgent() == null || !delivery.getAgent().getId().equals(agent.getId())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Cette livraison ne vous est pas assignée");
+        }
+        if (delivery.getStatus() != DeliveryStatus.IN_TRANSIT) {
+            throw new ApiException(HttpStatus.CONFLICT, "La livraison doit être en cours pour signaler votre arrivée");
+        }
+        if (delivery.getArrivedAt() == null) {
+            delivery.setArrivedAt(Instant.now());
+            deliveryRepository.save(delivery);
+        }
+        return reload(deliveryId);
+    }
+
     /**
      * Livreur : mettre à jour le statut.
      * ASSIGNED → IN_TRANSIT → DELIVERED (proofType + proofUrl obligatoires) | FAILED
@@ -299,9 +327,12 @@ public class DeliveryService {
                 throw new ApiException(HttpStatus.BAD_REQUEST,
                         "La preuve de livraison (proofUrl) est obligatoire");
             }
-            if (request.proofType() == null) {
+            if (request.proofType() != ProofType.PHOTO) {
                 throw new ApiException(HttpStatus.BAD_REQUEST,
-                        "Le type de preuve (PHOTO ou SIGNATURE) est obligatoire");
+                        "La preuve de livraison doit être une photo (proofType = PHOTO)");
+            }
+            if (!request.proofUrl().startsWith("https://")) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "L'adresse de la photo de preuve est invalide");
             }
             delivery.setProofUrl(request.proofUrl());
             delivery.setProofType(request.proofType());
@@ -314,6 +345,30 @@ public class DeliveryService {
                     subOrder.getOrder().getBuyer().getId(),
                     subOrder.getId(),
                     SubOrderStatus.DELIVERED.name(),
+                    subOrder.getShop().getName());
+        }
+
+        if (request.status() == DeliveryStatus.FAILED) {
+            DeliveryFailureReason reason = request.failureReason();
+            if (reason == null) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "La cause de l'échec (failureReason) est obligatoire");
+            }
+            if (reason.requiresWait()) {
+                Instant arrived = delivery.getArrivedAt();
+                if (arrived == null || Instant.now().isBefore(arrived.plus(java.time.Duration.ofMinutes(buyerWaitMinutes)))) {
+                    throw new ApiException(HttpStatus.CONFLICT,
+                            "Vous devez signaler votre arrivée et attendre " + buyerWaitMinutes
+                                    + " minutes chez l'acheteur avant de déclarer l'échec.");
+                }
+            }
+            delivery.setFailureReason(reason);
+            delivery.setFailedAt(Instant.now());
+            delivery.setAttemptCount(delivery.getAttemptCount() + 1);
+            delivery.setArrivedAt(null);
+            notificationService.subOrderStatusChanged(
+                    subOrder.getOrder().getBuyer().getId(),
+                    subOrder.getId(),
+                    "DELIVERY_FAILED",
                     subOrder.getShop().getName());
         }
 

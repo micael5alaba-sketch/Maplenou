@@ -341,6 +341,9 @@ export interface DeliveryResponse {
   /** Position de la boutique (point de retrait), null si la boutique n'est pas géolocalisée. */
   shopLatitude: number | null;
   shopLongitude: number | null;
+  attemptCount: number;
+  failureReason: "BUYER_ABSENT" | "BUYER_UNREACHABLE" | "BUYER_REFUSED" | "WRONG_ADDRESS" | "OTHER" | null;
+  failedAt: string | null;
 }
 
 /** Dernière position connue d'un livreur (ping de l'app livreur quand il est "En ligne"). */

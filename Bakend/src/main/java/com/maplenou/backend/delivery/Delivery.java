@@ -46,6 +46,22 @@ public class Delivery {
     @Column
     private String notes;
 
+    /** Nombre de tentatives de livraison échouées. */
+    @Column(name = "attempt_count", nullable = false)
+    @Builder.Default
+    private int attemptCount = 0;
+
+    /** Heure d'arrivée du livreur chez l'acheteur (démarre l'attente de 15 min). */
+    @Column(name = "arrived_at")
+    private Instant arrivedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "failure_reason", length = 30)
+    private DeliveryFailureReason failureReason;
+
+    @Column(name = "failed_at")
+    private Instant failedAt;
+
     @Column(name = "assigned_at")
     private Instant assignedAt;
 

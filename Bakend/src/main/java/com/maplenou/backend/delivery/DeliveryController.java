@@ -131,6 +131,13 @@ public class DeliveryController {
         return deliveryService.getNavigation(currentUser, id);
     }
 
+    /** Livreur : signale son arrivée chez l'acheteur (démarre l'attente de 15 min si l'acheteur est absent). */
+    @PatchMapping("/{id}/arrived")
+    @PreAuthorize("hasRole('DELIVERY_AGENT')")
+    public DeliveryResponse arrived(@AuthenticationPrincipal User currentUser, @PathVariable UUID id) {
+        return deliveryService.markArrived(currentUser, id);
+    }
+
     /**
      * Livreur : mettre à jour le statut de sa livraison.
      * ASSIGNED → IN_TRANSIT → DELIVERED (proofType + proofUrl) | FAILED

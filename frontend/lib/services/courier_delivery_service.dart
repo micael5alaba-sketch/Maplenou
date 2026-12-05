@@ -37,10 +37,16 @@ class CourierDeliveryService {
     );
   }
 
-  Future<void> reportFailure(String deliveryId, {required String reason}) {
+  /// Le livreur signale son arrivée chez l'acheteur : l'attente de 15 minutes commence.
+  Future<void> markArrived(String deliveryId) {
+    return _client.patch('/api/deliveries/$deliveryId/arrived');
+  }
+
+  /// [failureReason] : BUYER_ABSENT, BUYER_UNREACHABLE, BUYER_REFUSED, WRONG_ADDRESS ou OTHER.
+  Future<void> reportFailure(String deliveryId, {required String failureReason, String? notes}) {
     return _client.patch(
       '/api/deliveries/$deliveryId/status',
-      body: {'status': 'FAILED', 'notes': reason},
+      body: {'status': 'FAILED', 'failureReason': failureReason, 'notes': ?notes},
     );
   }
 

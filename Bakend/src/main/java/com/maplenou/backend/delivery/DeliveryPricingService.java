@@ -1,54 +1,74 @@
 package com.maplenou.backend.delivery;
 
 import com.maplenou.backend.catalog.Shop;
+import com.maplenou.backend.common.exception.ApiException;
 import com.maplenou.backend.delivery.dto.DeliveryFeeQuote;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.List;
+import java.time.Duration;
+import java.time.Instant;
 
 /**
- * Tarification de la livraison par paliers de distance réelle (décision porteur de projet,
- * revue du 18/10/2026 : plus de "zones" nommées à faire correspondre à une ville/quartier —
- * uniquement la distance à vol d'oiseau entre la boutique et l'adresse de livraison, voir
- * {@link GeoUtils}, pas d'API de cartographie externe). L'admin configure un {@link
- * DeliveryPricingTier} par tranche ("jusqu'à X km, prix Y") via {@link DeliveryPricingTierService} ;
- * ce service se contente de calculer la distance réelle et de trouver le palier qui s'applique.
- *
- * Remplace l'ancienne logique zone + prix/km (tarif de base + supplément au km), elle-même
- * un remplacement de la correspondance approximative de ville/quartier d'avant. Calculé une
- * seule fois au moment de la commande et figé sur le SubOrder.
+ * Tarification de la livraison (document de mise à jour du 01/12/2026) : frais de base de 300 FCFA
+ * + 100 FCFA par km de distance routière. Sans API de cartographie, la distance routière est estimée
+ * par la distance à vol d'oiseau multipliée par un facteur configurable (1,3 par défaut). Les adresses
+ * hors de la zone desservie (Grand Lomé jusqu'à Dagué) sont refusées. Le calcul est fait une seule fois
+ * à la commande et figé sur le SubOrder ; les paliers admin d'avant ne sont plus utilisés.
  */
 @Service
-@RequiredArgsConstructor
 public class DeliveryPricingService {
 
-    /** Repli si la boutique ou l'adresse n'a pas (encore) de coordonnées GPS : pas de
-     * calcul de distance possible, mieux vaut un tarif par défaut que bloquer le checkout. */
-    private static final BigDecimal DEFAULT_FEE = new BigDecimal("1000.00");
+    private final BigDecimal baseFee;
+    private final BigDecimal perKmFee;
+    private final double roadFactor;
+    private final BigDecimal fallbackFee;
+    private final double zoneLat;
+    private final double zoneLng;
+    private final double zoneRadiusKm;
+    private final long quoteValidityMinutes;
 
-    private final DeliveryPricingTierRepository tierRepository;
+    public DeliveryPricingService(
+            @Value("${app.delivery.base-fee:300}") BigDecimal baseFee,
+            @Value("${app.delivery.per-km-fee:100}") BigDecimal perKmFee,
+            @Value("${app.delivery.road-factor:1.3}") double roadFactor,
+            @Value("${app.delivery.fallback-fee:1000}") BigDecimal fallbackFee,
+            @Value("${app.delivery.zone-center-lat:6.1375}") double zoneLat,
+            @Value("${app.delivery.zone-center-lng:1.2123}") double zoneLng,
+            @Value("${app.delivery.zone-radius-km:35}") double zoneRadiusKm,
+            @Value("${app.delivery.quote-validity-minutes:15}") long quoteValidityMinutes) {
+        this.baseFee = baseFee;
+        this.perKmFee = perKmFee;
+        this.roadFactor = roadFactor;
+        this.fallbackFee = fallbackFee;
+        this.zoneLat = zoneLat;
+        this.zoneLng = zoneLng;
+        this.zoneRadiusKm = zoneRadiusKm;
+        this.quoteValidityMinutes = quoteValidityMinutes;
+    }
 
     public DeliveryFeeQuote quote(Shop shop, BigDecimal destLatitude, BigDecimal destLongitude) {
-        if (shop.getLatitude() == null || shop.getLongitude() == null
-                || destLatitude == null || destLongitude == null) {
-            return new DeliveryFeeQuote(DEFAULT_FEE, null);
+        Instant validUntil = Instant.now().plus(Duration.ofMinutes(quoteValidityMinutes));
+
+        if (destLatitude != null && destLongitude != null
+                && GeoUtils.haversineKm(zoneLat, zoneLng, destLatitude.doubleValue(), destLongitude.doubleValue()) > zoneRadiusKm) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Cette adresse est hors de la zone de livraison (Grand Lomé jusqu'à Dagué).");
         }
 
-        double distanceKmRaw = GeoUtils.haversineKm(
+        if (shop.getLatitude() == null || shop.getLongitude() == null
+                || destLatitude == null || destLongitude == null) {
+            return new DeliveryFeeQuote(fallbackFee, null, validUntil);
+        }
+
+        double straightKm = GeoUtils.haversineKm(
                 shop.getLatitude().doubleValue(), shop.getLongitude().doubleValue(),
                 destLatitude.doubleValue(), destLongitude.doubleValue());
-        BigDecimal distanceKm = BigDecimal.valueOf(distanceKmRaw).setScale(2, RoundingMode.HALF_UP);
-
-        List<DeliveryPricingTier> tiers = tierRepository.findAllOrderedByMaxDistanceKmAscNullsLast();
-        BigDecimal fee = tiers.stream()
-                .filter(t -> t.getMaxDistanceKm() == null || distanceKm.compareTo(t.getMaxDistanceKm()) <= 0)
-                .findFirst()
-                .map(DeliveryPricingTier::getPrice)
-                .orElse(DEFAULT_FEE);
-
-        return new DeliveryFeeQuote(fee, distanceKm);
+        BigDecimal roadKm = BigDecimal.valueOf(straightKm * roadFactor).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal fee = baseFee.add(perKmFee.multiply(roadKm)).setScale(0, RoundingMode.HALF_UP);
+        return new DeliveryFeeQuote(fee, roadKm, validUntil);
     }
 }

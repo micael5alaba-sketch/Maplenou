@@ -1,6 +1,7 @@
 package com.maplenou.backend.delivery.dto;
 
 import com.maplenou.backend.delivery.Delivery;
+import com.maplenou.backend.delivery.DeliveryFailureReason;
 import com.maplenou.backend.delivery.DeliveryStatus;
 import com.maplenou.backend.delivery.ProofType;
 
@@ -31,7 +32,11 @@ public record DeliveryResponse(
         BigDecimal shopLongitude,
         /** Adresse de remise (ville, quartier) : partie logistique visible par l'Administrateur des livraisons. */
         String deliveryCity,
-        String deliveryDistrict
+        String deliveryDistrict,
+        int attemptCount,
+        Instant arrivedAt,
+        DeliveryFailureReason failureReason,
+        Instant failedAt
 ) {
     public static DeliveryResponse from(Delivery d) {
         return new DeliveryResponse(
@@ -57,7 +62,11 @@ public record DeliveryResponse(
                 d.getSubOrder().getOrder().getDeliveryAddress() != null
                         ? d.getSubOrder().getOrder().getDeliveryAddress().getCity() : null,
                 d.getSubOrder().getOrder().getDeliveryAddress() != null
-                        ? d.getSubOrder().getOrder().getDeliveryAddress().getDistrict() : null
+                        ? d.getSubOrder().getOrder().getDeliveryAddress().getDistrict() : null,
+                d.getAttemptCount(),
+                d.getArrivedAt(),
+                d.getFailureReason(),
+                d.getFailedAt()
         );
     }
 }

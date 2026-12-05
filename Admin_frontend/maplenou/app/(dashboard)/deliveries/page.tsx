@@ -170,6 +170,12 @@ export default function DeliveriesPage() {
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={d.status} />
+                    {d.attemptCount > 0 && (
+                      <div className="mt-1 text-xs text-muted">
+                        {d.attemptCount} tentative(s) échouée(s)
+                        {d.failureReason ? ` — ${({ BUYER_ABSENT: "acheteur absent", BUYER_UNREACHABLE: "acheteur injoignable", BUYER_REFUSED: "colis refusé", WRONG_ADDRESS: "adresse introuvable", OTHER: "autre cause" } as Record<string, string>)[d.failureReason]}` : ""}
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-muted">{formatDate(d.createdAt)}</td>
                   <td className="px-4 py-3">
