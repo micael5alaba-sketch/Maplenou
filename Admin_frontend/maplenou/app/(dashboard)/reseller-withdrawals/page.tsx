@@ -23,7 +23,7 @@ export default function ResellerWithdrawalsPage() {
               {formatFcfa(w.feeAmount)} / {formatFcfa(w.netAmount)}
             </td>
             <td className="px-4 py-3 text-muted">
-              {w.method === "MIX_BY_YAS" ? "Mix by Yas" : "Moov Africa"} — {w.paymentPhone}
+              {w.method === "MIX_BY_YAS" ? "Mixx by Yas" : "Moov Money"} — {w.paymentPhone}
             </td>
             <td className="px-4 py-3 text-muted">{formatDate(w.createdAt)}</td>
           </>

@@ -43,7 +43,7 @@ class _CourierWithdrawalSectionState extends State<CourierWithdrawalSection> {
           controller: controller,
           decoration: const InputDecoration(
             labelText: 'Coordonnées de paiement',
-            hintText: 'Ex. T-Money +22890123456',
+            hintText: 'Ex. Mixx by Yas +22890123456',
           ),
         ),
         actions: [

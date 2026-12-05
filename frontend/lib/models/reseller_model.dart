@@ -167,7 +167,7 @@ class ResellerWithdrawalModel {
         createdAt: DateTime.parse(json['createdAt'] as String),
       );
 
-  String get methodLabel => method == 'MIX_BY_YAS' ? 'Mix by Yas' : 'Moov Africa';
+  String get methodLabel => method == 'MIX_BY_YAS' ? 'Mixx by Yas' : 'Moov Money';
 
   String get statusLabel => switch (status) {
         'PENDING' => 'Reçu',

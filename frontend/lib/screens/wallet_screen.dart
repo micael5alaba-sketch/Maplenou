@@ -168,7 +168,7 @@ class _WalletScreenState extends State<WalletScreen> {
   }
 
   Future<void> _addPaymentMethod() async {
-    const typeLabels = {'T_MONEY': 'T-Money', 'FLOOZ': 'Flooz', 'BANK_TRANSFER': 'Virement bancaire'};
+    const typeLabels = {'T_MONEY': 'Mixx by Yas', 'FLOOZ': 'Moov Money', 'BANK_TRANSFER': 'Virement bancaire'};
     String selectedType = 'T_MONEY';
     final accountController = TextEditingController();
     final colors = context.colors;

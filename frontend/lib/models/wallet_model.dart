@@ -1,5 +1,5 @@
 /// One payment method registered by the seller to receive payouts
-/// (T-Money, Flooz, bank transfer...). Miroir de `PayoutMethodResponse`
+/// (Mixx by Yas, Moov Money, bank transfer...). Miroir de `PayoutMethodResponse`
 /// (`payout/dto/PayoutMethodResponse.java`).
 class PaymentMethodModel {
   final String id;
@@ -17,9 +17,9 @@ class PaymentMethodModel {
   static String labelForType(String type) {
     switch (type) {
       case 'T_MONEY':
-        return 'T-Money';
+        return 'Mixx by Yas';
       case 'FLOOZ':
-        return 'Flooz';
+        return 'Moov Money';
       case 'BANK_TRANSFER':
         return 'Virement bancaire';
       default:

@@ -17,7 +17,7 @@ const _faqs = [
   ),
   _Faq(
     'Quels moyens de paiement sont acceptés ?',
-    'Mobile Money (T-Money, Flooz) et carte bancaire, via FedaPay. Le pays se choisit à l\'étape paiement.',
+    'Mobile Money (Mixx by Yas, Moov Money) et carte bancaire, via FedaPay. Le pays se choisit à l\'étape paiement.',
   ),
   _Faq(
     'Combien de temps prend la livraison ?',

@@ -67,8 +67,8 @@ Gagnez de l'argent en recommandant des produits.
 3. **Partager** : touchez l'icône de partage ou de copie. Votre lien personnel s'ouvre sur la fiche du produit.
 4. **Suivre vos gains** : onglet **Gains** — vos ventes, leur statut et des statistiques sur 7, 30, 90 jours ou une période
    choisie.
-5. **Retirer votre argent** : onglet **Portefeuille** → **Retirer**. Minimum **3 000 FCFA**, par **Mix by Yas** ou
-   **Moov Africa**. Des frais de **3 %** sont prélevés **uniquement quand le retrait est payé**.
+5. **Retirer votre argent** : onglet **Portefeuille** → **Retirer**. Minimum **3 000 FCFA**, par **Mixx by Yas** ou
+   **Moov Money**. Des frais de **3 %** sont prélevés **uniquement quand le retrait est payé**.
 
 Règles à connaître :
 - La commission est créditée **après la livraison** du produit, jamais avant.

@@ -45,7 +45,7 @@ class AboutScreen extends StatelessWidget {
                     const SizedBox(height: 32),
                     _buildRow(colors, Icons.storefront_outlined, 'Marketplace multi-vendeurs', 'Bijoux, bois, céramique, textile et plus, faits main localement.'),
                     _buildRow(colors, Icons.local_shipping_outlined, 'Livraison interne', 'Suivi de commande en temps réel, sans transporteur tiers.'),
-                    _buildRow(colors, Icons.payments_outlined, 'Paiement Mobile Money', 'T-Money, Flooz et carte bancaire via FedaPay.'),
+                    _buildRow(colors, Icons.payments_outlined, 'Paiement Mobile Money', 'Mixx by Yas, Moov Money et carte bancaire via FedaPay.'),
                     _buildRow(colors, Icons.shield_outlined, 'Sécurité du compte', 'Authentification à deux facteurs disponible sur tout compte.'),
                     const SizedBox(height: 24),
                     Text('© ${DateTime.now().year} Maplenou. Tous droits réservés.', style: TextStyle(color: colors.textMuted, fontSize: 12)),

@@ -394,7 +394,7 @@ installe quoi que ce soit chez lui.
   négative si un retour est approuvé.
 - **Portefeuille** : registre `reseller_wallet_transactions` IMMUABLE (trigger PostgreSQL), soldes toujours
   calculés par somme, clé d'idempotence unique par événement, verrou sur le profil pour sérialiser les retraits.
-- **Retraits** : minimum 3 000 FCFA, Mix by Yas ou Moov Africa, un seul en cours à la fois, montant réservé
+- **Retraits** : minimum 3 000 FCFA, Mixx by Yas ou Moov Money, un seul en cours à la fois, montant réservé
   dès la demande, circuit commun `WithdrawalWorkflow` (préparation support, approbation Super Admin avec MFA),
   frais de 3 % prélevés uniquement au paiement, rejet = libération de la réserve (`/api/admin/resellers/withdrawals/**`).
 - **Paramètres** versionnés (`reseller_settings`, `PUT /api/admin/resellers/settings`, permission

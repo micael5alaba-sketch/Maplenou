@@ -8,7 +8,7 @@ import 'user_service.dart';
 /// (badge "commandes en cours") et `GET /api/users/me/addresses` (adresse
 /// par défaut). `paymentMethodsSummary` est un texte indicatif seulement :
 /// il n'y a pas de "moyen de paiement enregistré" côté acheteur (FedaPay ne
-/// mémorise rien), le vrai choix (pays + T-Money/Flooz/Carte) se fait à
+/// mémorise rien), le vrai choix (pays + Mixx by Yas/Moov Money/Carte) se fait à
 /// l'étape "Paiement" du panier — le sous-titre le dit explicitement pour
 /// éviter de laisser croire qu'on peut le configurer depuis le profil.
 class ProfileService {
@@ -44,7 +44,7 @@ class ProfileService {
       isVerified: user.phoneVerified,
       ongoingOrdersCount: ongoingOrdersCount,
       primaryAddressSummary: primaryAddressSummary,
-      paymentMethodsSummary: 'Choisi à l\'étape paiement (T-Money, Flooz, Carte)',
+      paymentMethodsSummary: 'Choisi à l\'étape paiement (Mixx by Yas, Moov Money, Carte)',
       isApprovedSeller: user.isApprovedSeller,
       hasPendingSellerApplication: user.hasPendingSellerApplication,
     );

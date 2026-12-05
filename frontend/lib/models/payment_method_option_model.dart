@@ -20,7 +20,7 @@ class PaymentMethodOptionModel {
 }
 
 const List<PaymentMethodOptionModel> kCheckoutPaymentMethods = [
-  PaymentMethodOptionModel(type: PaymentMethodType.tMoney, title: 'Mixx by Yas (TMoney)', subtitle: 'Paiement mobile sécurisé', badgeLabel: 'TMoney'),
-  PaymentMethodOptionModel(type: PaymentMethodType.flooz, title: 'Flooz (Moov Money)', subtitle: 'Paiement mobile sécurisé', badgeLabel: 'Moov'),
+  PaymentMethodOptionModel(type: PaymentMethodType.tMoney, title: 'Mixx by Yas', subtitle: 'Paiement mobile sécurisé', badgeLabel: 'Mixx'),
+  PaymentMethodOptionModel(type: PaymentMethodType.flooz, title: 'Moov Money', subtitle: 'Paiement mobile sécurisé', badgeLabel: 'Moov'),
   PaymentMethodOptionModel(type: PaymentMethodType.card, title: 'Carte bancaire', subtitle: 'Visa, Mastercard — via FedaPay', badgeLabel: ''),
 ];

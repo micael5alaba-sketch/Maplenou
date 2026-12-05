@@ -175,7 +175,7 @@ class _ApplyViewState extends State<_ApplyView> {
         _Bullet('Le dernier clic valide l\'emporte, pendant ${s.attributionDays} jours.'),
         _Bullet('Votre gain est crédité uniquement après la livraison. Aucun gain sur vos propres achats.'),
         _Bullet('Retrait à partir de ${formatFcfa(s.minWithdrawal)} (frais de ${_pct(s.withdrawalFeeRate)} '
-            'prélevés au paiement), par Mix by Yas ou Moov Africa.'),
+            'prélevés au paiement), par Mixx by Yas ou Moov Money.'),
         if (widget.rejection != null) ...[
           const SizedBox(height: 12),
           Text('Votre précédente demande a été refusée : ${widget.rejection}', style: TextStyle(color: colors.error)),
@@ -481,8 +481,8 @@ class _WalletTabState extends State<_WalletTab> {
             DropdownButtonFormField<String>(
               initialValue: method,
               items: const [
-                DropdownMenuItem(value: 'MIX_BY_YAS', child: Text('Mix by Yas')),
-                DropdownMenuItem(value: 'MOOV_AFRICA', child: Text('Moov Africa')),
+                DropdownMenuItem(value: 'MIX_BY_YAS', child: Text('Mixx by Yas')),
+                DropdownMenuItem(value: 'MOOV_AFRICA', child: Text('Moov Money')),
               ],
               onChanged: (v) => setLocal(() => method = v ?? method),
               decoration: const InputDecoration(labelText: 'Moyen de paiement'),
