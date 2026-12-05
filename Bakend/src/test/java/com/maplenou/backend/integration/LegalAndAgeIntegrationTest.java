@@ -45,7 +45,7 @@ class LegalAndAgeIntegrationTest extends AbstractIntegrationTest {
         JsonNode reg = post("/api/auth/register",
                 new RegisterRequest("Majeur", phone(4), "Passw0rd!", null, eighteen, true), null, 201);
         String token = reg.get("accessToken").asText();
-        assertEquals(Set.of("BUYER_TERMS"), acceptedTypes(token));
+        assertEquals(Set.of("BUYER_TERMS", "PRIVACY_POLICY"), acceptedTypes(token));
 
         JsonNode mine = get("/api/legal/acceptances/me", token, 200);
         assertEquals("1.0", mine.get(0).get("version").asText());
@@ -58,7 +58,7 @@ class LegalAndAgeIntegrationTest extends AbstractIntegrationTest {
         LocalDate adult = LocalDate.now().minusYears(25);
         JsonNode courier = post("/api/auth/register",
                 new RegisterRequest("Agent", phone(5), "Passw0rd!", "DELIVERY_AGENT", adult, true), null, 201);
-        assertEquals(Set.of("BUYER_TERMS", "DELIVERY_AGENT_CONTRACT"), acceptedTypes(courier.get("accessToken").asText()));
+        assertEquals(Set.of("BUYER_TERMS", "PRIVACY_POLICY", "DELIVERY_AGENT_CONTRACT"), acceptedTypes(courier.get("accessToken").asText()));
 
         JsonNode buyer = post("/api/auth/register",
                 new RegisterRequest("Futur vendeur", phone(6), "Passw0rd!", null, adult, true), null, 201);
@@ -66,7 +66,7 @@ class LegalAndAgeIntegrationTest extends AbstractIntegrationTest {
         // Sans cocher le contrat : refusé
         post("/api/sellers/apply", new ApplySellerRequest("Boutique Test Loi", null, false), token, 400);
         post("/api/sellers/apply", new ApplySellerRequest("Boutique Test Loi", null, true), token, 201);
-        assertEquals(Set.of("BUYER_TERMS", "SELLER_CONTRACT"), acceptedTypes(token));
+        assertEquals(Set.of("BUYER_TERMS", "PRIVACY_POLICY", "SELLER_CONTRACT"), acceptedTypes(token));
     }
 
     @Test
@@ -84,6 +84,6 @@ class LegalAndAgeIntegrationTest extends AbstractIntegrationTest {
         post("/api/legal/acceptances", Map.of("documentType", "BUYER_TERMS", "version", "0.1"), token, 409);
         post("/api/legal/acceptances", Map.of("documentType", "BUYER_TERMS", "version", "1.0"), token, 200);
         // Idempotent : toujours une seule ligne pour cette version
-        assertEquals(1, StreamSupport.stream(get("/api/legal/acceptances/me", token, 200).spliterator(), false).count());
+        assertEquals(2, StreamSupport.stream(get("/api/legal/acceptances/me", token, 200).spliterator(), false).count());
     }
 }

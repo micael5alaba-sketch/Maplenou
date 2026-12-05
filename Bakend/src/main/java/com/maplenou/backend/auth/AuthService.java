@@ -133,6 +133,7 @@ public class AuthService {
         // Journal d'acceptation : CGU/CGV pour tous, contrat agent en plus pour un livreur
         String ip = clientIpResolver.resolve(httpRequest);
         legalDocumentService.recordAcceptance(user.getId(), LegalDocumentType.BUYER_TERMS, ip);
+        legalDocumentService.recordAcceptance(user.getId(), LegalDocumentType.PRIVACY_POLICY, ip);
         if (role == Role.DELIVERY_AGENT) {
             legalDocumentService.recordAcceptance(user.getId(), LegalDocumentType.DELIVERY_AGENT_CONTRACT, ip);
         }

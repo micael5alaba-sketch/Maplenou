@@ -305,6 +305,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     prefix: "J'ai lu et j'accepte les",
                     documents: [
                       ("Conditions d'utilisation et de vente", 'BUYER_TERMS'),
+                      ('Politique de confidentialité', 'PRIVACY_POLICY'),
                       if (widget.intendedRole == 'courier') ('Contrat Agent de Livraison', 'DELIVERY_AGENT_CONTRACT'),
                     ],
                   ),

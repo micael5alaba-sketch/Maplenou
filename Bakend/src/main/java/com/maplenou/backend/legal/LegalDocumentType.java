@@ -9,6 +9,7 @@ public enum LegalDocumentType {
     SELLER_CONTRACT("Contrat vendeur", "contrat-vendeur", "1.1", true),
     RESELLER_CONTRACT("Contrat Partenaire Revendeur", "contrat-revendeur", "1.0", true),
     DELIVERY_AGENT_CONTRACT("Contrat Agent de Livraison", "contrat-agent", "1.0", true),
+    PRIVACY_POLICY("Politique de confidentialité", "politique-confidentialite", "1.0", true),
     DELIVERY_POLICY("Politique de livraison", "politique-livraison", "1.0", false),
     RETURN_POLICY("Politique de retour, remboursement et réclamation", "politique-retour", "1.0", false),
     PROHIBITED_PRODUCTS_POLICY("Politique des produits interdits", "produits-interdits", "1.0", false),
