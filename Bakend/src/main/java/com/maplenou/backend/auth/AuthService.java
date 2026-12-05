@@ -11,6 +11,8 @@ import com.maplenou.backend.auth.dto.RefreshRequest;
 import com.maplenou.backend.auth.dto.RegisterRequest;
 import com.maplenou.backend.auth.dto.ResetPasswordRequest;
 import com.maplenou.backend.common.ClientIpResolver;
+import com.maplenou.backend.legal.LegalDocumentService;
+import com.maplenou.backend.legal.LegalDocumentType;
 import com.maplenou.backend.common.Sha256Utils;
 import com.maplenou.backend.common.exception.ApiException;
 import com.maplenou.backend.email.EmailService;
@@ -43,6 +45,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class AuthService {
 
+    /** Âge minimum pour tous les comptes (mise à jour du 1er décembre 2026). */
+    private static final int MIN_AGE_YEARS = 18;
     private static final int MAX_FAILED_ATTEMPTS_PER_IP = 5;
     private static final int LOCKOUT_MINUTES_PER_IP = 15;
     // Verrou "identifiant seul" (ignore l'IP) : ferme le trou signalé par le pentest du
@@ -62,6 +66,7 @@ public class AuthService {
     private static final int FORGOT_PASSWORD_WINDOW_MINUTES = 15;
 
     private final UserRepository userRepository;
+    private final LegalDocumentService legalDocumentService;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final UserDetailsService userDetailsService;
@@ -92,6 +97,14 @@ public class AuthService {
         if (findByAnyPhoneForm(request.phoneNumber()).isPresent()) {
             throw new ApiException(HttpStatus.CONFLICT, "Ce numéro de téléphone est déjà utilisé");
         }
+        // Âge minimum 18 ans pour tous (acheteurs, vendeurs, partenaires, agents) et acceptation obligatoire
+        if (request.birthDate().isAfter(java.time.LocalDate.now().minusYears(MIN_AGE_YEARS))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Maplenou est réservé aux personnes de 18 ans révolus");
+        }
+        if (!Boolean.TRUE.equals(request.termsAccepted())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Vous devez accepter les Conditions Générales d'Utilisation et de Vente pour créer un compte");
+        }
 
         // role = null par defaut (compte acheteur standard). Seul "DELIVERY_AGENT" peut etre
         // demande explicitement a l'inscription (livreur independant, cahier des charges §3.3) :
@@ -110,11 +123,19 @@ public class AuthService {
                 .phoneNumber(request.phoneNumber())
                 .passwordHash(passwordEncoder.encode(request.password()))
                 .role(role)
+                .birthDate(request.birthDate())
                 .active(true)
                 .phoneVerified(false)
                 .build();
 
         userRepository.save(user);
+
+        // Journal d'acceptation : CGU/CGV pour tous, contrat agent en plus pour un livreur
+        String ip = clientIpResolver.resolve(httpRequest);
+        legalDocumentService.recordAcceptance(user.getId(), LegalDocumentType.BUYER_TERMS, ip);
+        if (role == Role.DELIVERY_AGENT) {
+            legalDocumentService.recordAcceptance(user.getId(), LegalDocumentType.DELIVERY_AGENT_CONTRACT, ip);
+        }
 
         return buildAuthResponse(user, ipHash(httpRequest));
     }

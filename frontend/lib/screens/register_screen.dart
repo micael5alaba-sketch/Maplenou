@@ -7,6 +7,7 @@ import '../services/app_router.dart';
 import '../services/auth_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/app_logo.dart';
+import '../widgets/legal_consent.dart';
 import '../widgets/primary_button.dart';
 import 'seller_registration_screen.dart';
 
@@ -58,6 +59,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _isSubmitting = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  DateTime? _birthDate;
+  bool _termsAccepted = false;
+  String? _consentError;
   String? _errorMessage;
 
   @override
@@ -70,7 +74,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _handleSubmit() async {
-    if (!_formKey.currentState!.validate()) return;
+    final formOk = _formKey.currentState!.validate();
+    // Âge minimum 18 ans et acceptation obligatoire (mise à jour du 1er décembre 2026)
+    String? consentError;
+    if (_birthDate == null) {
+      consentError = 'Indiquez votre date de naissance.';
+    } else if (!_isAdult(_birthDate!)) {
+      consentError = 'Maplenou est réservé aux personnes de 18 ans révolus.';
+    } else if (!_termsAccepted) {
+      consentError = 'Vous devez accepter les conditions pour créer un compte.';
+    }
+    setState(() => _consentError = consentError);
+    if (!formOk || consentError != null) return;
 
     setState(() {
       _isSubmitting = true;
@@ -83,6 +98,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         phoneNumber: _selectedCountry.dialCode + _phoneController.text.trim(),
         password: _passwordController.text,
         accountType: widget.intendedRole == 'courier' ? 'DELIVERY_AGENT' : null,
+        birthDate: _birthDate!,
+        termsAccepted: _termsAccepted,
       );
       if (!mounted) return;
 
@@ -102,6 +119,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
+  }
+
+  bool _isAdult(DateTime birth) {
+    final now = DateTime.now();
+    final eighteen = DateTime(birth.year + 18, birth.month, birth.day);
+    return !eighteen.isAfter(DateTime(now.year, now.month, now.day));
+  }
+
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthDate ?? DateTime(now.year - 25, now.month, now.day),
+      firstDate: DateTime(1920),
+      lastDate: now,
+      helpText: 'Date de naissance',
+    );
+    if (picked != null) setState(() => _birthDate = picked);
+  }
+
+  String get _birthDateLabel {
+    final d = _birthDate;
+    if (d == null) return 'Date de naissance (18 ans minimum)';
+    return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
   }
 
   @override
@@ -247,7 +288,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
+                  InkWell(
+                    onTap: _pickBirthDate,
+                    borderRadius: BorderRadius.circular(14),
+                    child: InputDecorator(
+                      decoration: _inputDecoration(context, '', Icons.cake_outlined),
+                      child: Text(_birthDateLabel,
+                          style: TextStyle(fontSize: 14, color: _birthDate == null ? colors.textMuted : colors.textDark)),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  LegalConsent(
+                    value: _termsAccepted,
+                    onChanged: (v) => setState(() => _termsAccepted = v),
+                    prefix: "J'ai lu et j'accepte les",
+                    documents: [
+                      ("Conditions d'utilisation et de vente", 'BUYER_TERMS'),
+                      if (widget.intendedRole == 'courier') ('Contrat Agent de Livraison', 'DELIVERY_AGENT_CONTRACT'),
+                    ],
+                  ),
+                  if (_consentError != null)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 12, top: 2),
+                      child: Text(_consentError!, style: TextStyle(color: colors.error, fontSize: 12)),
+                    ),
+                  const SizedBox(height: 20),
                   PrimaryButton(
                     label: l10n.registerButton,
                     isLoading: _isSubmitting,

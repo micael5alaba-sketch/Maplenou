@@ -36,12 +36,16 @@ class AuthService {
     required String phoneNumber,
     required String password,
     String? accountType,
+    required DateTime birthDate,
+    required bool termsAccepted,
   }) async {
     final data = await _post('/api/auth/register', {
       'fullName': fullName,
       'phoneNumber': phoneNumber,
       'password': password,
       'accountType': ?accountType,
+      'birthDate': '${birthDate.year.toString().padLeft(4, '0')}-${birthDate.month.toString().padLeft(2, '0')}-${birthDate.day.toString().padLeft(2, '0')}',
+      'termsAccepted': termsAccepted,
     });
     return _storeSessionAndReturnUser(data);
   }

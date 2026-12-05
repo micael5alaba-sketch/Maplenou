@@ -56,6 +56,10 @@ public class User implements UserDetails {
     @Column(length = 30)
     private Role role;
 
+    // Date de naissance demandée à l'inscription (âge minimum 18 ans). Vide pour les comptes antérieurs.
+    @Column(name = "birth_date")
+    private java.time.LocalDate birthDate;
+
     // Profil vendeur optionnel, rattache au meme compte. Sa presence (+ statut APPROVED) donne
     // les droits vendeur sans dupliquer le compte utilisateur.
     @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)

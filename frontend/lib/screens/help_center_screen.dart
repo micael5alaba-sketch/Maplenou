@@ -2,6 +2,7 @@ import 'service_client_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_color_scheme.dart';
+import 'legal_documents_screen.dart';
 
 class _Faq {
   final String question;
@@ -73,6 +74,18 @@ class HelpCenterScreen extends StatelessWidget {
                 subtitle: const Text('Suivre mes demandes ou en ouvrir une nouvelle'),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ServiceClientScreen())),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: ListTile(
+                tileColor: colors.surface,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                leading: Icon(Icons.gavel_rounded, color: colors.primary),
+                title: Text('Documents légaux', style: TextStyle(fontWeight: FontWeight.bold, color: colors.textDark)),
+                subtitle: const Text('CGU/CGV, contrats, politiques de livraison et de retour'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LegalDocumentsScreen())),
               ),
             ),
             Expanded(

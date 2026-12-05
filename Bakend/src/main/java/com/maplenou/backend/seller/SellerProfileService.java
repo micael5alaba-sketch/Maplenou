@@ -22,12 +22,18 @@ public class SellerProfileService {
 
     private final SellerProfileRepository sellerProfileRepository;
     private final AuditService auditService;
+    private final com.maplenou.backend.legal.LegalDocumentService legalDocumentService;
 
     @Transactional
-    public SellerProfileResponse apply(User currentUser, ApplySellerRequest request) {
+    public SellerProfileResponse apply(User currentUser, ApplySellerRequest request, String ip) {
         if (sellerProfileRepository.existsByUserId(currentUser.getId())) {
             throw new ApiException(HttpStatus.CONFLICT, "Ce compte a deja un profil vendeur");
         }
+        if (!Boolean.TRUE.equals(request.contractAccepted())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Vous devez accepter le contrat vendeur pour commencer à vendre");
+        }
+        legalDocumentService.recordAcceptance(currentUser.getId(),
+                com.maplenou.backend.legal.LegalDocumentType.SELLER_CONTRACT, ip);
 
         SellerProfile profile = SellerProfile.builder()
                 .user(currentUser)

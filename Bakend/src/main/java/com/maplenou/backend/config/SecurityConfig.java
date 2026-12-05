@@ -84,6 +84,8 @@ public class SecurityConfig {
                         // au moment où le load balancer vérifie qu'une nouvelle instance est prête.
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/pages/**").permitAll()
+                        // Documents légaux (CGU/CGV, contrats, politiques) : lisibles avant même de créer un compte
+                        .requestMatchers(HttpMethod.GET, "/api/legal/documents", "/api/legal/documents/*").permitAll()
                         // Programme revendeur : lien partenaire public (redirection) et enregistrement du clic
                         .requestMatchers(HttpMethod.GET, "/r/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/reseller/clicks").permitAll()

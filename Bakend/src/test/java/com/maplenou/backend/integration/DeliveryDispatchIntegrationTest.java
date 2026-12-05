@@ -42,7 +42,7 @@ class DeliveryDispatchIntegrationTest extends AbstractIntegrationTest {
     /** Crée un livreur dont les 4 documents sont validés et qui envoie sa position. */
     private Courier verifiedCourier(String name, long salt, Double lat, Double lng) throws Exception {
         String phone = "+22864" + String.format("%07d", (System.nanoTime() + salt) % 10_000_000L);
-        JsonNode auth = post("/api/auth/register", Map.of("fullName", name, "phoneNumber", phone,
+        JsonNode auth = post("/api/auth/register", Map.of("birthDate", "1990-01-01", "termsAccepted", true, "fullName", name, "phoneNumber", phone,
                 "password", "Passw0rd!", "accountType", "DELIVERY_AGENT"), null, 201);
         String token = auth.get("accessToken").asText();
         for (String type : List.of("DRIVING_LICENSE", "ID_CARD", "VEHICLE_INSURANCE", "VEHICLE_REGISTRATION")) {
@@ -64,8 +64,8 @@ class DeliveryDispatchIntegrationTest extends AbstractIntegrationTest {
 
         // Boutique à Lomé centre (6.1725 / 1.2314)
         String sellerPhone = "+22865" + String.format("%07d", rand % 10_000_000L);
-        JsonNode sellerAuth = post("/api/auth/register", Map.of("fullName", "Vendeur Dispatch", "phoneNumber", sellerPhone, "password", "Passw0rd!"), null, 201);
-        JsonNode apply = post("/api/sellers/apply", Map.of("shopName", "Boutique Dispatch " + rand), sellerAuth.get("accessToken").asText(), 201);
+        JsonNode sellerAuth = post("/api/auth/register", Map.of("birthDate", "1990-01-01", "termsAccepted", true, "fullName", "Vendeur Dispatch", "phoneNumber", sellerPhone, "password", "Passw0rd!"), null, 201);
+        JsonNode apply = post("/api/sellers/apply", Map.of("contractAccepted", true, "shopName", "Boutique Dispatch " + rand), sellerAuth.get("accessToken").asText(), 201);
         patch("/api/sellers/admin/" + apply.get("id").asText() + "/status", Map.of("status", "APPROVED", "reason", "ok"), adminToken, 200);
         String sellerToken = login(sellerPhone, "Passw0rd!");
         JsonNode shop = post("/api/shops", Map.of("name", "Boutique Dispatch " + rand, "description", "d", "city", "Lomé",
@@ -82,12 +82,12 @@ class DeliveryDispatchIntegrationTest extends AbstractIntegrationTest {
         Courier b = verifiedCourier("Livreur B", 2, 6.2175, 1.2314);
         Courier c = verifiedCourier("Livreur C", 3, 6.4000, 1.2314);
         String dPhone = "+22866" + String.format("%07d", rand % 10_000_000L);
-        JsonNode dAuth = post("/api/auth/register", Map.of("fullName", "Livreur D", "phoneNumber", dPhone, "password", "Passw0rd!", "accountType", "DELIVERY_AGENT"), null, 201);
+        JsonNode dAuth = post("/api/auth/register", Map.of("birthDate", "1990-01-01", "termsAccepted", true, "fullName", "Livreur D", "phoneNumber", dPhone, "password", "Passw0rd!", "accountType", "DELIVERY_AGENT"), null, 201);
         exchange("PUT", "/api/delivery-agents/me/location", Map.of("latitude", 6.1730, "longitude", 1.2314), dAuth.get("accessToken").asText(), 204);
 
         // Commande payée, préparée puis marquée prête par le vendeur
         String buyerPhone = "+22867" + String.format("%07d", rand % 10_000_000L);
-        JsonNode buyerAuth = post("/api/auth/register", Map.of("fullName", "Acheteur Dispatch", "phoneNumber", buyerPhone, "password", "Passw0rd!"), null, 201);
+        JsonNode buyerAuth = post("/api/auth/register", Map.of("birthDate", "1990-01-01", "termsAccepted", true, "fullName", "Acheteur Dispatch", "phoneNumber", buyerPhone, "password", "Passw0rd!"), null, 201);
         String buyerToken = buyerAuth.get("accessToken").asText();
         JsonNode address = post("/api/users/me/addresses", Map.of("label", "Maison", "city", "Lomé", "district", "Bè",
                 "details", "d", "latitude", 6.13, "longitude", 1.22, "isDefault", true), buyerToken, 201);

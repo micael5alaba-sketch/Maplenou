@@ -4,6 +4,7 @@ import '../services/api_client.dart';
 import '../services/seller_application_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/app_logo.dart';
+import '../widgets/legal_consent.dart';
 import '../widgets/primary_button.dart';
 import 'home_screen.dart';
 
@@ -33,6 +34,7 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
   final _applicationService = SellerApplicationService();
 
   String _feeCategory = 'STANDARD';
+  bool _contractAccepted = false;
   bool _isSubmitting = false;
   bool _isSubmitted = false;
   String? _errorMessage;
@@ -45,6 +47,10 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
 
   Future<void> _handleSubmit() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!_contractAccepted) {
+      setState(() => _errorMessage = 'Acceptez le contrat vendeur pour commencer à vendre.');
+      return;
+    }
 
     setState(() {
       _isSubmitting = true;
@@ -109,9 +115,16 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
           _buildFormCard(context),
           const SizedBox(height: 20),
           _buildInfoCard(context),
-          const SizedBox(height: 28),
+          const SizedBox(height: 16),
+          LegalConsent(
+            value: _contractAccepted,
+            onChanged: (v) => setState(() => _contractAccepted = v),
+            prefix: "J'ai lu et j'accepte le",
+            documents: const [('Contrat vendeur', 'SELLER_CONTRACT')],
+          ),
+          const SizedBox(height: 16),
           PrimaryButton(
-            label: 'Envoyer ma demande',
+            label: 'Accepter et commencer à vendre',
             isLoading: _isSubmitting,
             onPressed: _handleSubmit,
           ),

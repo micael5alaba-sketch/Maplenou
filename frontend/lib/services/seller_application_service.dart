@@ -12,6 +12,6 @@ class SellerApplicationService {
   final _client = ApiClient();
 
   Future<void> apply({required String shopName, required String feeCategory}) {
-    return _client.post('/api/sellers/apply', body: {'shopName': shopName, 'feeCategory': feeCategory});
+    return _client.post('/api/sellers/apply', body: {'shopName': shopName, 'feeCategory': feeCategory, 'contractAccepted': true});
   }
 }

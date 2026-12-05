@@ -34,6 +34,7 @@ public class ResellerService {
     private final ResellerClickRepository clickRepository;
     private final ResellerSettingsService settingsService;
     private final AuditService auditService;
+    private final com.maplenou.backend.legal.LegalDocumentService legalDocumentService;
 
     // ----- Partenaire -----
 
@@ -64,6 +65,8 @@ public class ResellerService {
         profile = profileRepository.save(profile);
         termsRepository.save(ResellerTermsAcceptance.builder()
                 .userId(user.getId()).termsVersion(TERMS_VERSION).acceptedAt(now).ipAddress(ip).build());
+        legalDocumentService.recordAcceptance(user.getId(),
+                com.maplenou.backend.legal.LegalDocumentType.RESELLER_CONTRACT, ip);
         return toResponse(profile);
     }
 

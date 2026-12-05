@@ -28,12 +28,15 @@ import java.util.UUID;
 public class SellerProfileController {
 
     private final SellerProfileService sellerProfileService;
+    private final com.maplenou.backend.common.ClientIpResolver clientIpResolver;
 
     // Un compte deja connecte (acheteur) active son profil vendeur ici, sans nouvelle inscription.
     @PostMapping("/apply")
     public ResponseEntity<SellerProfileResponse> apply(@AuthenticationPrincipal User currentUser,
-                                                         @Valid @RequestBody ApplySellerRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(sellerProfileService.apply(currentUser, request));
+                                                         @Valid @RequestBody ApplySellerRequest request,
+                                                         jakarta.servlet.http.HttpServletRequest http) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(sellerProfileService.apply(currentUser, request, clientIpResolver.resolve(http)));
     }
 
     @GetMapping("/me")
