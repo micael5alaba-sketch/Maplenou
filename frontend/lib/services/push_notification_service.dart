@@ -127,13 +127,16 @@ class PushNotificationService {
     return Platform.isIOS ? 'IOS' : 'ANDROID';
   }
 
-  /// Appelé à la déconnexion — évite d'envoyer des push à un appareil dont
-  /// personne n'est plus session ouverte.
+  /// Appelé à la déconnexion — retire UNIQUEMENT le jeton de cet appareil. L'ancienne version supprimait
+  /// tous les appareils du compte : se déconnecter sur un ordinateur coupait les notifications du téléphone.
   Future<void> unregisterAll() async {
     UnreadMessagesService.instance.stop();
     CourierPresenceService.instance.stop();
     try {
-      await ApiClient().delete('/api/notifications/tokens');
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null) {
+        await ApiClient().delete('/api/notifications/tokens/${Uri.encodeComponent(token)}');
+      }
     } catch (_) {}
   }
 }
