@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { apiClient, ApiException } from "@/lib/apiClient";
+import { useWorkBadges } from "@/lib/workBadges";
 import type { ConversationResponse, MessageResponse, Page } from "@/lib/types";
 import { Button, Card, EmptyState, ErrorState, LoadingState, PageHeader, Pagination, formatDate } from "@/components/ui";
 
@@ -75,12 +76,23 @@ function Thread({ conversationId }: { conversationId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [content, setContent] = useState("");
   const [sending, setSending] = useState(false);
+  const { refresh } = useWorkBadges();
 
   function load() {
     setError(null);
     apiClient
       .get<Page<MessageResponse>>(`/api/conversations/${conversationId}/messages`, { size: 50 })
-      .then((page) => setMessages([...page.content].reverse()))
+      .then(async (page) => {
+        setMessages([...page.content].reverse());
+        // Ouvrir la conversation = lire les messages : la pastille rouge doit disparaître. Refusé (403) pour un
+        // Auditeur, qui n'a que la lecture : on ignore alors.
+        try {
+          await apiClient.patch(`/api/conversations/${conversationId}/read`);
+        } catch {
+          /* lecture seule */
+        }
+        refresh();
+      })
       .catch((e) => setError(e instanceof ApiException ? e.message : "Erreur de chargement."));
   }
 
