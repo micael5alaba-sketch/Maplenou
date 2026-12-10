@@ -28,7 +28,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.maplenou.app"
+        // Identifiant de publication ; ORG_GRADLE_PROJECT_appId permet un APK de test avec un autre identifiant
+        applicationId = (project.findProperty("appId") as String?) ?: "com.maplenou.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
