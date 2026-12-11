@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/phone_number_input.dart';
 import '../services/api_client.dart';
+import '../services/app_download_prompt.dart';
 import '../services/app_router.dart';
 import '../services/auth_service.dart';
 import '../theme/app_color_scheme.dart';
@@ -190,6 +191,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (_mfaToken == null) ...[
                     const SizedBox(height: 20),
                     _buildRegisterLink(context, l10n),
+                    if (AppDownloadPrompt.isAvailable) ...[
+                      const SizedBox(height: 16),
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.download_rounded),
+                        label: const Text('Télécharger l'application Android'),
+                        onPressed: AppDownloadPrompt.openDownloadPage,
+                      ),
+                    ],
                   ],
                 ],
               ),
