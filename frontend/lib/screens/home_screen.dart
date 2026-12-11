@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/app_download_prompt.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import '../models/category_model.dart';
@@ -53,6 +54,9 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _loadData();
     _loadUnreadNotifications();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) AppDownloadPrompt.maybeShow(context);
+    });
   }
 
   Future<void> _loadUnreadNotifications() async {

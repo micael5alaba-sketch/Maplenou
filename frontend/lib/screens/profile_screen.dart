@@ -5,6 +5,7 @@ import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../services/profile_service.dart';
 import '../services/app_router.dart';
+import '../services/app_download_prompt.dart';
 import 'reseller_screen.dart';
 import '../services/conversation_service.dart';
 import '../services/locale_controller.dart';
@@ -515,6 +516,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             );
           },
         ),
+        if (AppDownloadPrompt.isAvailable)
+          ProfileMenuRow(
+            icon: Icons.download_rounded,
+            title: 'Télécharger l\'application',
+            subtitle: 'Installer Maplenou sur votre téléphone Android',
+            onTap: AppDownloadPrompt.openDownloadPage,
+          ),
         ProfileMenuRow(
           icon: Icons.delete_outline_rounded,
           title: 'Supprimer mon compte',

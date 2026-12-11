@@ -52,6 +52,13 @@ class ApiConfig {
   /// (`ServiceClient/render.yaml`). Remplaçable à la compilation par `--dart-define=SUPPORT_API_URL=...`.
   static const String _supportProductionUrl = 'https://maplenou-support-api.onrender.com';
 
+  /// Page de téléchargement de l'application Android (site vitrine). Remplaçable par
+  /// `--dart-define=APP_DOWNLOAD_URL=...` (lien direct vers l'APK ou la fiche Play Store).
+  static String get appDownloadUrl {
+    const envUrl = String.fromEnvironment('APP_DOWNLOAD_URL');
+    return envUrl.isNotEmpty ? envUrl : 'https://maplenou-site.onrender.com/telecharger';
+  }
+
   static String get supportBaseUrl {
     const envUrl = String.fromEnvironment('SUPPORT_API_URL');
     if (envUrl.isNotEmpty) return envUrl;
