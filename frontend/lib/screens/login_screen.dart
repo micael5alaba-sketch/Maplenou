@@ -195,7 +195,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 16),
                       OutlinedButton.icon(
                         icon: const Icon(Icons.download_rounded),
-                        label: const Text('Télécharger l'application Android'),
+                        label: const Text('Télécharger l\'application Android'),
                         onPressed: AppDownloadPrompt.openDownloadPage,
                       ),
                     ],
