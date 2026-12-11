@@ -159,6 +159,8 @@ services:
         value: https://maplenou-backend.onrender.com
       - key: APP_URL
         value: https://maplenou-web.onrender.com
+      - key: ANDROID_APP_URL            # lien de telechargement de l'APK (ou page Play Store) : affiche le bouton
+        sync: false
       - key: SERVICE_CLIENT_URL
         value: https://maplenou-support-web.onrender.com
       - key: HELP_CENTER_URL

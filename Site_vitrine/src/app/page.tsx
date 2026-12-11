@@ -93,9 +93,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <h1 id="hero-title">{h.heroTitle} <span className="hero-accent">{h.heroAccent}</span></h1>
             <p className="lead">{h.lead}</p>
             <div className="row">
+              {siteConfig.androidUrl && (
+                <a className="btn btn-accent" href={siteConfig.androidUrl} download>{h.ctaDownload}</a>
+              )}
               {appUrl
-                ? <a className="btn btn-accent" href={appUrl}>{h.cta}</a>
-                : <a className="btn btn-accent" href="#services">{h.cta}</a>}
+                ? <a className={siteConfig.androidUrl ? "btn btn-on-dark" : "btn btn-accent"} href={appUrl}>{h.cta}</a>
+                : <a className={siteConfig.androidUrl ? "btn btn-on-dark" : "btn btn-accent"} href="#services">{h.cta}</a>}
               <Link className="btn btn-on-dark" href="/vendre">{h.ctaSell}</Link>
             </div>
             <ul className="chips">
