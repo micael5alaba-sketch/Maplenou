@@ -1,15 +1,25 @@
 import "server-only";
+import { existsSync } from "node:fs";
+import path from "node:path";
 
 /**
  * Links and the Maplenou API, read from the environment at run time (Site_vitrine/.env.example), so one Docker
  * image serves every environment. Empty optional links hide their buttons.
  */
+/** Lien de l'APK : ANDROID_APP_URL (store ou hébergement externe), sinon le fichier public/downloads/Maplenou.apk s'il est livré avec le site. */
+function androidDownloadUrl(): string {
+  if (process.env.ANDROID_APP_URL) return process.env.ANDROID_APP_URL;
+  return existsSync(path.join(process.cwd(), "public", "downloads", "Maplenou.apk")) ? "/downloads/Maplenou.apk" : "";
+}
+
 export const siteConfig = {
   /** Bakend, reached by the server only (public catalogue endpoints). */
   apiUrl: (process.env.MAPLENOU_API_URL ?? "http://localhost:8080").replace(/\/$/, ""),
   /** Where "Open the app" leads (Maplenou web app, or a store page). */
   appUrl: process.env.APP_URL ?? "",
-  androidUrl: process.env.ANDROID_APP_URL ?? "",
+  get androidUrl(): string {
+    return androidDownloadUrl();
+  },
   iosUrl: process.env.IOS_APP_URL ?? "",
   /** Customer-service web app (ServiceClient/frontend). */
   serviceClientUrl: process.env.SERVICE_CLIENT_URL ?? "http://localhost:3001",
