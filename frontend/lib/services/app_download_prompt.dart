@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../config/api_config.dart';
 import '../theme/app_color_scheme.dart';
+import 'standalone_stub.dart' if (dart.library.js_interop) 'standalone_web.dart';
 
 /// Invite les utilisateurs de la version web (connectés ou non) à installer l'application Android.
 /// La fenêtre ne s'affiche que sur un navigateur Android, au plus une fois tous les 7 jours ; l'entrée
@@ -13,8 +14,10 @@ class AppDownloadPrompt {
   static const _lastShownKey = 'app_download_prompt_last_shown';
   static const _repeatAfter = Duration(days: 7);
 
-  /// Vrai sur le web, sauf iPhone/iPad (l'application proposée est un fichier Android).
-  static bool get isAvailable => kIsWeb && defaultTargetPlatform != TargetPlatform.iOS;
+  /// Vrai sur le web dans un navigateur, sauf iPhone/iPad (l'application proposée est un fichier Android) et sauf
+  /// quand le site est déjà installé comme application : on ne propose plus de télécharger ce qu'on a déjà.
+  static bool get isAvailable =>
+      kIsWeb && defaultTargetPlatform != TargetPlatform.iOS && !isInstalledWebApp();
 
   static Future<void> openDownloadPage() async {
     await launchUrl(Uri.parse(ApiConfig.appDownloadUrl), mode: LaunchMode.externalApplication);
@@ -22,7 +25,7 @@ class AppDownloadPrompt {
 
   /// Affiche la fenêtre si on est sur un navigateur Android et qu'elle n'a pas été montrée récemment.
   static Future<void> maybeShow(BuildContext context) async {
-    if (!kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    if (!isAvailable || defaultTargetPlatform != TargetPlatform.android) return;
     try {
       final prefs = await SharedPreferences.getInstance();
       final last = prefs.getInt(_lastShownKey);

@@ -85,6 +85,7 @@ dependencies:
 
   # Ouvre la page de paiement hébergée FedaPay dans le navigateur.
   url_launcher: ^6.3.1
+  web: ^1.1.0
 
   # Génération du reçu de commande en PDF (pur Dart, pas de plugin natif Android
   # — voir OrderReceiptScreen/WalletScreen). `printing` a été essayé en premier
