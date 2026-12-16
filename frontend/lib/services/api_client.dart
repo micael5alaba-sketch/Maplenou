@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -33,7 +34,8 @@ class ApiClient {
   factory ApiClient() => _instance;
 
   final _tokenStorage = TokenStorage();
-  static const _timeout = Duration(seconds: 8);
+  /// Large : un serveur Render qui se réveille met plus de 8 s à répondre ; mieux vaut attendre que d'échouer.
+  static const _timeout = Duration(seconds: 45);
 
   /// Appel de rafraîchissement en cours, partagé par tous les appelants
   /// concurrents — indispensable depuis que le backend applique une rotation
@@ -83,6 +85,8 @@ class ApiClient {
     }
 
     if (response.statusCode == 401 && !isRetryAfterRefresh && token != null) {
+      // Si le serveur est lent ou injoignable, _tryRefresh lève une ApiException(0) : on garde la session au lieu
+      // de déconnecter l'utilisateur à tort.
       if (await _tryRefresh()) {
         return _send(method, path, query: query, body: body, headers: headers, isRetryAfterRefresh: true);
       }
@@ -135,6 +139,10 @@ class ApiClient {
             body: jsonEncode({'refreshToken': refreshToken}),
           )
           .timeout(_timeout);
+      // Serveur surchargé ou en cours de démarrage : ce n'est pas un refus, la session reste valide.
+      if (response.statusCode >= 500 || response.statusCode == 429) {
+        throw ApiException(0, 'Le serveur met du temps à répondre, réessayez dans un instant.');
+      }
       if (response.statusCode != 200) return false;
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -143,8 +151,15 @@ class ApiClient {
         refreshToken: data['refreshToken'] as String,
       );
       return true;
+    } on ApiException {
+      rethrow;
+    } on TimeoutException {
+      throw ApiException(0, 'Le serveur met du temps à répondre, réessayez dans un instant.');
+    } on http.ClientException {
+      throw ApiException(0, 'Connexion impossible, vérifiez votre réseau puis réessayez.');
     } catch (_) {
-      return false;
+      // Réponse illisible : on ne peut pas affirmer que la session est invalide.
+      throw ApiException(0, 'Réponse inattendue du serveur, réessayez dans un instant.');
     }
   }
 

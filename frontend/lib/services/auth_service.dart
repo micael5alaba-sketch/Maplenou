@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -29,7 +30,8 @@ class LoginResult {
 /// sont les seuls endpoints appelés sans JWT existant, donc ce service parle
 /// directement en `http` plutôt que via [ApiClient] (qui suppose une session).
 class AuthService {
-  static const _timeout = Duration(seconds: 8);
+  /// Large : un serveur qui se réveille (hébergement gratuit) peut mettre plus d'une demi-minute à répondre.
+  static const _timeout = Duration(seconds: 45);
 
   Future<UserModel> register({
     required String fullName,
@@ -122,8 +124,10 @@ class AuthService {
       response = await http
           .post(uri, headers: {'Content-Type': 'application/json'}, body: jsonEncode(body))
           .timeout(_timeout);
+    } on TimeoutException {
+      throw ApiException(0, 'Le serveur met trop de temps à répondre. Il est peut-être en train de démarrer : réessayez dans un instant.');
     } on Exception {
-      throw ApiException(0, 'Le serveur ne répond pas (délai dépassé ou hors ligne)');
+      throw ApiException(0, 'Connexion impossible : vérifiez votre réseau puis réessayez.');
     }
 
     final decoded = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(response.body);
