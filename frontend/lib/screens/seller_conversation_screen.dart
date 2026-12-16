@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../models/chat_message_model.dart';
-import '../services/api_client.dart';
+import '../services/live_chat_controller.dart';
 import '../services/seller_messaging_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/chat_bubble.dart';
@@ -33,7 +32,7 @@ class SellerConversationScreen extends StatefulWidget {
 class _SellerConversationScreenState extends State<SellerConversationScreen> {
   final _service = SellerMessagingService();
   final _scrollController = ScrollController();
-  late Future<List<ChatMessageModel>> _messagesFuture;
+  late final LiveChatController _chat;
 
   static const _quickReplies = [
     "J'arrive dans 5 min",
@@ -44,8 +43,31 @@ class _SellerConversationScreenState extends State<SellerConversationScreen> {
   @override
   void initState() {
     super.initState();
-    _messagesFuture = _service.getMessages(widget.conversationId);
-    _messagesFuture.then((_) => _scrollToBottom());
+    _chat = LiveChatController(
+      conversationId: widget.conversationId,
+      loader: () => _service.getMessages(widget.conversationId),
+      sender: (content) => _service.sendMessage(widget.conversationId, content),
+    )..addListener(_onChatChanged);
+    _chat.start();
+  }
+
+  /// Nouveau message (envoyé ou reçu) : on descend en bas, comme dans WhatsApp, sauf si on lit plus haut.
+  void _onChatChanged() {
+    if (!mounted) return;
+    final error = _chat.sendError;
+    if (error != null) {
+      _chat.sendError = null;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error)));
+    }
+    final nearBottom = !_scrollController.hasClients ||
+        _scrollController.position.maxScrollExtent - _scrollController.offset < 160;
+    if (_chat.hasNewMessages) {
+      _chat.hasNewMessages = false;
+      if (nearBottom) _scrollToBottom();
+    }
+    setState(() {});
   }
 
   void _scrollToBottom() {
@@ -58,30 +80,13 @@ class _SellerConversationScreenState extends State<SellerConversationScreen> {
 
   @override
   void dispose() {
+    _chat.removeListener(_onChatChanged);
+    _chat.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
-  Future<void> _handleSend(String content) async {
-    try {
-      await _service.sendMessage(widget.conversationId, content);
-      setState(() => _messagesFuture = _service.getMessages(widget.conversationId));
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scrollController.hasClients) {
-          _scrollController.animateTo(
-            _scrollController.position.maxScrollExtent,
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOut,
-          );
-        }
-      });
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(e.message)));
-    }
-  }
+  Future<void> _handleSend(String content) => _chat.send(content);
 
   @override
   Widget build(BuildContext context) {
@@ -94,33 +99,15 @@ class _SellerConversationScreenState extends State<SellerConversationScreen> {
           children: [
             _buildHeader(colors),
             Expanded(
-              child: FutureBuilder<List<ChatMessageModel>>(
-                future: _messagesFuture,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const LoadingView();
-                  }
-                  if (snapshot.hasError) {
-                    return Center(
-                      child: Text(
-                        snapshot.error is ApiException
-                            ? (snapshot.error as ApiException).message
-                            : 'Impossible de charger les messages.',
-                        style: TextStyle(color: colors.textMuted),
-                      ),
-                    );
-                  }
-                  // Le backend renvoie les messages du plus récent au plus ancien (pagination) ;
-                  // on les inverse pour un affichage chronologique façon WhatsApp (ancien en haut,
-                  // récent en bas) — signalé comme inversé dans le rapport de modification.
-                  final messages = (snapshot.data ?? const []).reversed.toList();
-                  return ListView(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.all(16),
-                    children: [for (final message in messages) ChatBubble(message: message)],
-                  );
-                },
-              ),
+              child: _chat.loading
+                  ? const LoadingView()
+                  : _chat.loadError != null && _chat.messages.isEmpty
+                      ? Center(child: Text(_chat.loadError!, style: TextStyle(color: colors.textMuted)))
+                      : ListView(
+                          controller: _scrollController,
+                          padding: const EdgeInsets.all(16),
+                          children: [for (final message in _chat.messages) ChatBubble(message: message)],
+                        ),
             ),
             _buildQuickReplies(colors),
             MessageInputBar(onSend: _handleSend),

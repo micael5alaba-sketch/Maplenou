@@ -98,6 +98,27 @@ function Thread({ conversationId }: { conversationId: string }) {
 
   useEffect(load, [conversationId]);
 
+  // Nouveaux messages sans actualiser la page : interrogation silencieuse toutes les 3 s (onglet visible seulement).
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      apiClient
+        .get<Page<MessageResponse>>(`/api/conversations/${conversationId}/messages`, { size: 50 })
+        .then((page) => {
+          const fresh = [...page.content].reverse();
+          setMessages((current) => {
+            if (current && current.length === fresh.length && current[current.length - 1]?.id === fresh[fresh.length - 1]?.id) {
+              return current;
+            }
+            apiClient.patch(`/api/conversations/${conversationId}/read`).then(refresh).catch(() => {});
+            return fresh;
+          });
+        })
+        .catch(() => {});
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [conversationId, refresh]);
+
   async function send(e: FormEvent) {
     e.preventDefault();
     if (!content.trim()) return;
