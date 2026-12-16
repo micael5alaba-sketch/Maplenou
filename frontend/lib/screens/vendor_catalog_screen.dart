@@ -14,6 +14,7 @@ import 'edit_product_screen.dart';
 import 'orders_management_screen.dart';
 import 'seller_dashboard_screen.dart';
 import 'seller_profile_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Seller's product catalog: search, filter by stock status, and manage
 /// each product (edit/view/duplicate/delete) from a 3-dot menu.
@@ -175,7 +176,7 @@ class _VendorCatalogScreenState extends State<VendorCatalogScreen> {
                 future: _productsFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return _buildErrorState(colors, snapshot.error);

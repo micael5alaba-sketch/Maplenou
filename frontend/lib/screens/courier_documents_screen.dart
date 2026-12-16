@@ -6,6 +6,7 @@ import '../services/courier_documents_service.dart';
 import '../services/media_upload_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/document_status_row.dart';
+import '../widgets/skeleton.dart';
 
 /// "Mes Documents" — les 4 documents légaux exigés d'un livreur, avec envoi
 /// (photo Cloudinary + date d'expiration optionnelle) et vérification admin.
@@ -81,7 +82,7 @@ class _CourierDocumentsScreenState extends State<CourierDocumentsScreen> {
                     future: _documentsFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const LoadingView();
                       }
                       if (snapshot.hasError) {
                         final message = snapshot.error is ApiException
@@ -130,7 +131,7 @@ class _CourierDocumentsScreenState extends State<CourierDocumentsScreen> {
                   if (_isUploading)
                     Container(
                       color: Colors.black.withValues(alpha: 0.05),
-                      child: const Center(child: CircularProgressIndicator()),
+                      child: const LoadingView(),
                     ),
                 ],
               ),

@@ -9,6 +9,7 @@ import '../widgets/filter_pill.dart';
 import '../widgets/payment_history_row.dart';
 import '../widgets/ride_history_row.dart';
 import '../widgets/search_field.dart';
+import '../widgets/skeleton.dart';
 
 enum _HistoryTab { completed, payments, cancelled }
 
@@ -56,7 +57,7 @@ class _CourierHistoryScreenState extends State<CourierHistoryScreen> {
                 future: _historyFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError || !snapshot.hasData) {
                     return Center(

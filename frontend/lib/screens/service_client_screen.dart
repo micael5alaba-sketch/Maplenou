@@ -9,6 +9,7 @@ import '../widgets/support_ui.dart';
 import 'service_client_new_ticket_screen.dart';
 import 'service_client_notifications_screen.dart';
 import 'service_client_ticket_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Service client : mes demandes d'aide. Les tickets vivent dans `ServiceClient/` ; l'application s'y connecte avec
 /// le compte Maplenou déjà ouvert (aucun second mot de passe).
@@ -56,7 +57,7 @@ class _ServiceClientScreenState extends State<ServiceClientScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const LoadingView();
             }
             if (snapshot.hasError) return _error(colors, snapshot.error);
             final tickets = snapshot.data ?? const [];

@@ -9,6 +9,7 @@ import '../widgets/filter_pill.dart';
 import '../widgets/sale_transaction_card.dart';
 import '../widgets/search_field.dart';
 import 'notifications_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Seller's full sales history: lifetime totals, then a searchable,
 /// filterable list of past transactions (completed or cancelled).
@@ -78,7 +79,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                 future: _historyFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError || !snapshot.hasData) {
                     return _buildErrorState(colors, snapshot.error);

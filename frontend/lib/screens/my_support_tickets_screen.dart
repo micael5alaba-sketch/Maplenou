@@ -4,6 +4,7 @@ import '../models/support_ticket_model.dart';
 import '../services/api_client.dart';
 import '../services/support_ticket_service.dart';
 import '../theme/app_color_scheme.dart';
+import '../widgets/skeleton.dart';
 
 /// "Mes tickets" — historique réel des tickets de support soumis par le
 /// compte connecté (livreur ou acheteur).
@@ -65,7 +66,7 @@ class _MySupportTicketsScreenState extends State<MySupportTicketsScreen> {
                 future: _ticketsFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return Center(

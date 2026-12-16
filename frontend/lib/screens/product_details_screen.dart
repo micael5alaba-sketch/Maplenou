@@ -26,6 +26,7 @@ import 'cart_screen.dart';
 import 'checkout_screen.dart';
 import 'seller_conversation_screen.dart';
 import 'shop_detail_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Generic product detail page — one single layout reused for every
 /// product type in the marketplace (mode, électronique, beauté, maison,
@@ -245,7 +246,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           future: _detailFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const LoadingView();
             }
             if (snapshot.hasError || !snapshot.hasData) {
               return _buildErrorState(colors, snapshot.error);

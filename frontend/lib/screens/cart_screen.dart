@@ -13,6 +13,7 @@ import 'categories_screen.dart';
 import 'checkout_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Buyer's cart — reached from the bottom navigation's "Panier" tab.
 ///
@@ -96,7 +97,7 @@ class _CartScreenState extends State<CartScreen> {
                 future: _cartFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return _buildErrorState(colors, snapshot.error);

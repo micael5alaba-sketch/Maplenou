@@ -4,6 +4,7 @@ import '../models/shop_model.dart';
 import '../services/api_client.dart';
 import '../services/shop_service.dart';
 import '../theme/app_color_scheme.dart';
+import '../widgets/skeleton.dart';
 
 /// Configuration des horaires d'ouverture par le vendeur — point 1 du rapport
 /// de modification du 28/10/2026 (lecture côté acheteur : [ShopDetailScreen]).
@@ -109,7 +110,7 @@ class _SellerOpeningHoursScreenState extends State<SellerOpeningHoursScreen> {
                 future: _loadFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return Center(

@@ -7,6 +7,7 @@ import '../services/api_client.dart';
 import '../services/reseller_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
+import '../widgets/skeleton.dart';
 
 /// Programme partenaire revendeur : présentation et demande d'adhésion, puis (une fois approuvé) catalogue
 /// et liens à partager, commissions et portefeuille avec demande de retrait.
@@ -63,7 +64,7 @@ class _ResellerScreenState extends State<ResellerScreen> {
   }
 
   Widget _buildBody(AppColorScheme colors) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return const LoadingView();
     if (_error != null) {
       return Center(
         child: Padding(
@@ -285,7 +286,7 @@ class _CatalogTabState extends State<_CatalogTab> with AutomaticKeepAliveClientM
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const LoadingView();
         }
         if (snapshot.hasError) {
           return Center(child: Text('${snapshot.error}', style: TextStyle(color: colors.error)));
@@ -391,7 +392,7 @@ class _CommissionsTabState extends State<_CommissionsTab> {
         FutureBuilder<ResellerStatsModel>(
           future: _stats,
           builder: (context, snap) {
-            if (!snap.hasData) return const SizedBox(height: 40, child: Center(child: CircularProgressIndicator()));
+            if (!snap.hasData) return const SizedBox(height: 40, child: Center(child: SkeletonBox(width: 140, height: 12, radius: 6)));
             final st = snap.data!;
             return Text(
               '${st.clicks} clics · ${st.attributedSales} ventes attribuées · ${st.unitsSold} produits vendus · '
@@ -411,7 +412,7 @@ class _CommissionsTabState extends State<_CommissionsTab> {
       future: service.getCommissions(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const LoadingView();
         }
         if (snapshot.hasError) {
           return Center(child: Text('${snapshot.error}', style: TextStyle(color: colors.error)));
@@ -515,7 +516,7 @@ class _WalletTabState extends State<_WalletTab> {
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const LoadingView();
         }
         if (snapshot.hasError) {
           return Center(child: Text('${snapshot.error}', style: TextStyle(color: colors.error)));

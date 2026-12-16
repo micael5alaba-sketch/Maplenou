@@ -5,6 +5,7 @@ import '../services/api_client.dart';
 import '../services/my_reviews_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
+import '../widgets/skeleton.dart';
 
 /// "Mes Avis" — reviews the buyer has written, on products or shops.
 ///
@@ -45,7 +46,7 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
                 future: _reviewsFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return _buildErrorState(colors, snapshot.error);

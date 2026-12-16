@@ -13,6 +13,7 @@ import 'courier_delivery_detail_screen.dart';
 import 'courier_messages_screen.dart';
 import 'courier_profile_screen.dart';
 import 'notifications_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// "Courses" tab: deliveries assigned to this courier by an admin, not yet
 /// started (`ASSIGNED`) — voir `CLAUDE.md` §3 : un admin affecte le
@@ -88,7 +89,7 @@ class _CourierDeliveriesScreenState extends State<CourierDeliveriesScreen> {
                 future: _deliveriesFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return _buildErrorState(colors, snapshot.error);

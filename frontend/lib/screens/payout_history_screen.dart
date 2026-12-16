@@ -10,6 +10,7 @@ import '../services/payout_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
 import '../utils/payout_invoice.dart';
+import '../widgets/skeleton.dart';
 
 /// Historique complet des reversements vendeur (pas seulement les derniers
 /// affichés sur [WalletScreen]) — `GET /api/seller/payouts`.
@@ -64,7 +65,7 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
                 future: _future,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return Center(

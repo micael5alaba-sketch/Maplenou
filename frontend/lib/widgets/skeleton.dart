@@ -107,3 +107,47 @@ class HomeSkeleton extends StatelessWidget {
     );
   }
 }
+
+/// Remplace la roue qui tourne dans le vide, partout où un écran attend ses données : quelques lignes grises
+/// qui « respirent », à la forme d'une liste.
+class LoadingView extends StatelessWidget {
+  const LoadingView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(24),
+        child: SizedBox(
+          width: 320,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(
+              4,
+              (_) => const Padding(
+                padding: EdgeInsets.only(bottom: 16),
+                child: Row(
+                  children: [
+                    SkeletonBox(width: 48, height: 48, radius: 24),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SkeletonBox(height: 12, radius: 6),
+                          SizedBox(height: 8),
+                          SkeletonBox(width: 120, height: 12, radius: 6),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

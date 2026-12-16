@@ -7,6 +7,7 @@ import '../services/favorites_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/product_card.dart';
 import 'product_details_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// "Mes Favoris" — reached from [ProfileScreen]'s activity section.
 ///
@@ -66,7 +67,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 future: _favoritesFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return _buildErrorState(colors, snapshot.error);

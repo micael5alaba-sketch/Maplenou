@@ -18,6 +18,7 @@ import 'orders_management_screen.dart';
 import 'seller_profile_screen.dart';
 import 'vendor_catalog_screen.dart';
 import 'wallet_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Seller's main dashboard, shown after they log in to their seller space:
 /// KPIs (revenue, orders, balance), a sales chart, and the best-selling
@@ -88,7 +89,7 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
                 future: _dashboardFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError || !snapshot.hasData) {
                     return _buildErrorState(snapshot.error);

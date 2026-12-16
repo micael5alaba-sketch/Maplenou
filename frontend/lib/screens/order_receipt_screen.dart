@@ -13,6 +13,7 @@ import '../services/order_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
 import 'order_tracking_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// "Reçu de commande" — détail complet d'une commande passée (articles,
 /// adresse, montants), avec export PDF téléchargeable/partageable.
@@ -170,7 +171,7 @@ class _OrderReceiptScreenState extends State<OrderReceiptScreen> {
                 future: _orderFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: CircularProgressIndicator(color: colors.primary));
+                    return const LoadingView();
                   }
                   if (snapshot.hasError || !snapshot.hasData) {
                     return Center(

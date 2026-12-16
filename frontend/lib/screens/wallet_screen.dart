@@ -20,6 +20,7 @@ import '../widgets/withdrawal_history_section.dart';
 import 'notifications_screen.dart';
 import 'payout_history_screen.dart';
 import 'seller_fee_history_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Seller's wallet: available balance, registered payout methods, quick
 /// stats and withdrawal history.
@@ -273,7 +274,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 future: _walletFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError || !snapshot.hasData) {
                     return _buildErrorState(colors, snapshot.error);

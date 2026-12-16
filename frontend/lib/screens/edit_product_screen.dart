@@ -9,6 +9,7 @@ import '../services/vendor_catalog_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/primary_button.dart';
 import 'add_product_screen.dart' show DottedBorderBox;
+import '../widgets/skeleton.dart';
 
 /// "Modifier le produit" — reached from [VendorCatalogScreen]'s 3-dot menu.
 ///
@@ -297,7 +298,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                 future: _loadFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: CircularProgressIndicator(color: colors.primary));
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return Center(
@@ -487,7 +488,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
       child: DottedBorderBox(
         color: colors.surface,
         child: _isUploadingImage
-            ? Center(child: CircularProgressIndicator(strokeWidth: 2.4, color: colors.primary))
+            ? const LoadingView()
             : Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -524,7 +525,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
         future: _categoriesFuture,
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
-            return SizedBox(height: 48, child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: colors.primary)));
+            return const SizedBox(height: 48, child: Center(child: SkeletonBox(width: 140, height: 12, radius: 6)));
           }
           final categories = snapshot.data!;
           return DropdownButtonFormField<CategoryModel>(

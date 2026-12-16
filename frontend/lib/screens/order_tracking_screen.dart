@@ -19,6 +19,7 @@ import 'courier_conversation_screen.dart';
 import 'order_receipt_screen.dart';
 import 'seller_conversation_screen.dart';
 import 'service_client_new_ticket_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// "Suivi de commande" — statut réel de la sous-commande, adresse de
 /// livraison réelle, nom du livreur une fois assigné, et sa position GPS en
@@ -287,7 +288,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             _buildHeader(context, colors),
             Expanded(
               child: _loading && _tracking == null
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const LoadingView()
                   : _tracking == null
                       ? _buildErrorState(colors, _loadError)
                       : _buildContent(colors, _tracking!),

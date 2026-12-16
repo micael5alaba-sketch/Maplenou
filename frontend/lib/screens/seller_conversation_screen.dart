@@ -6,6 +6,7 @@ import '../services/seller_messaging_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/chat_bubble.dart';
 import '../widgets/message_input_bar.dart';
+import '../widgets/skeleton.dart';
 
 /// One conversation thread — reached from [SellerMessagesScreen],
 /// [BuyerMessagesScreen], or directly from a tapped push notification (voir
@@ -97,7 +98,7 @@ class _SellerConversationScreenState extends State<SellerConversationScreen> {
                 future: _messagesFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return Center(

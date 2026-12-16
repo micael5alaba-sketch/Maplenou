@@ -6,6 +6,7 @@ import '../services/seller_messaging_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/conversation_list_tile.dart';
 import 'seller_conversation_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Seller's conversation list, split into "Clients" (buyer↔seller threads)
 /// and "Support" tabs — mirrors the backend's `ConversationType`
@@ -71,7 +72,7 @@ class _SellerMessagesScreenState extends State<SellerMessagesScreen> {
                 future: _conversationsFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return _buildErrorState(colors, snapshot.error);

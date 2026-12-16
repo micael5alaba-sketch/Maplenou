@@ -15,7 +15,8 @@ import 'order_detail_screen.dart';
 import 'seller_conversation_screen.dart';
 import 'seller_dashboard_screen.dart';
 import 'seller_profile_screen.dart';
-import 'vendor_catalog_screen.dart';
+import 'vendor_catalog_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Seller's order list: filter by status, scroll through pages of orders,
 /// and move each one to its next status ("Prêt pour livraison" →
@@ -271,7 +272,7 @@ class _OrdersManagementScreenState extends State<OrdersManagementScreen> {
     if (_isLoading) {
       return SliverFillRemaining(
         hasScrollBody: false,
-        child: Center(child: CircularProgressIndicator(color: context.colors.primary)),
+        child: const LoadingView(),
       );
     }
 
@@ -288,7 +289,7 @@ class _OrdersManagementScreenState extends State<OrdersManagementScreen> {
           if (index >= _orders.length) {
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Center(child: CircularProgressIndicator(color: context.colors.primary)),
+              child: const LoadingView(),
             );
           }
 

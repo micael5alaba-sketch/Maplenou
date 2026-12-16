@@ -5,6 +5,7 @@ import '../services/api_client.dart';
 import '../services/vendor_orders_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
+import '../widgets/skeleton.dart';
 
 /// "Détail de la commande" — reached from [OrdersManagementScreen]'s
 /// "Voir détails" action.
@@ -134,7 +135,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 future: _detailFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: CircularProgressIndicator(color: colors.primary));
+                    return const LoadingView();
                   }
                   if (snapshot.hasError || !snapshot.hasData) {
                     return Center(

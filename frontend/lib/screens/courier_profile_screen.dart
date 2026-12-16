@@ -17,6 +17,7 @@ import 'courier_messages_screen.dart';
 import 'courier_settings_screen.dart';
 import 'service_client_screen.dart';
 import 'login_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// "Profil" tab of the courier space: identity, quick stats, balance, and
 /// links to history/documents/settings/support.
@@ -88,7 +89,7 @@ class _CourierProfileScreenState extends State<CourierProfileScreen> {
                 future: _profileFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError || !snapshot.hasData) {
                     return _buildErrorState(colors, snapshot.error);

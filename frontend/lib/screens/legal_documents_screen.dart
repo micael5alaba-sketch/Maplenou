@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/api_client.dart';
 import '../services/legal_service.dart';
 import '../theme/app_color_scheme.dart';
+import '../widgets/skeleton.dart';
 
 /// Documents légaux consultables à tout moment : CGU/CGV, contrats, politiques, mentions légales
 /// (`GET /api/legal/documents`). Accessible depuis le profil, le centre d'aide et l'inscription.
@@ -31,7 +32,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return const LoadingView();
           }
           if (snap.hasError) {
             return Center(
@@ -99,7 +100,7 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return const LoadingView();
           }
           if (snap.hasError) {
             return Center(

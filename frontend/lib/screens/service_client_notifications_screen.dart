@@ -7,6 +7,7 @@ import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
 import '../widgets/support_ui.dart';
 import 'service_client_ticket_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Notifications du service client (réponse de l'équipe, demande résolue...). Un appui ouvre la demande.
 class ServiceClientNotificationsScreen extends StatefulWidget {
@@ -43,7 +44,7 @@ class _ServiceClientNotificationsScreenState extends State<ServiceClientNotifica
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const LoadingView();
             }
             if (snapshot.hasError) {
               final e = snapshot.error;

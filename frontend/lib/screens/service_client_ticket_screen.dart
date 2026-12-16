@@ -6,6 +6,7 @@ import '../services/service_client_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
 import '../widgets/support_ui.dart';
+import '../widgets/skeleton.dart';
 
 /// Une demande : description, conversation avec l'équipe, réponse, demande de réouverture et note de satisfaction.
 class ServiceClientTicketScreen extends StatefulWidget {
@@ -137,7 +138,7 @@ class _ServiceClientTicketScreenState extends State<ServiceClientTicketScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const LoadingView();
             }
             if (snapshot.hasError) {
               final e = snapshot.error;

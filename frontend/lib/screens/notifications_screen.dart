@@ -6,6 +6,7 @@ import '../services/notification_router.dart';
 import '../services/push_notification_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
+import '../widgets/skeleton.dart';
 
 /// Historique réel des notifications push reçues sur cet appareil (voir
 /// `NotificationHistoryService`) — remplace l'ancien bouton "bientôt
@@ -49,7 +50,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 future: _future,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   final items = snapshot.data ?? const [];
                   if (items.isEmpty) return _buildEmptyState(colors);

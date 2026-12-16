@@ -12,6 +12,7 @@ import '../theme/app_color_scheme.dart';
 import '../widgets/product_card.dart';
 import 'product_details_screen.dart';
 import 'seller_conversation_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Fiche boutique publique — permet à un acheteur de visiter une boutique et
 /// de voir tous ses produits. Signalé manquant dans le rapport de
@@ -96,7 +97,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
           future: _loadFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return Column(children: [_buildHeader(colors, null), const Expanded(child: Center(child: CircularProgressIndicator()))]);
+              return Column(children: [_buildHeader(colors, null), const Expanded(child: LoadingView())]);
             }
             if (snapshot.hasError || !snapshot.hasData) {
               return Column(children: [_buildHeader(colors, null), Expanded(child: _buildErrorState(colors, snapshot.error))]);

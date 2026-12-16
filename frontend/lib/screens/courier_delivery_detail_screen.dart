@@ -13,6 +13,7 @@ import '../utils/formatters.dart';
 import '../widgets/live_tracking_map.dart';
 import 'courier_conversation_screen.dart';
 import 'courier_delivery_confirmation_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Detail of one delivery: a map placeholder, l'adresse de retrait/
 /// livraison, et l'action pertinente selon le statut réel : "Commencer"
@@ -173,7 +174,7 @@ class _CourierDeliveryDetailScreenState extends State<CourierDeliveryDetailScree
                 future: _deliveryFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError || !snapshot.hasData) {
                     return Center(

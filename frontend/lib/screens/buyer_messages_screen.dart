@@ -6,6 +6,7 @@ import '../services/conversation_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/conversation_list_tile.dart';
 import 'seller_conversation_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Acheteur : liste des conversations, onglets Vendeurs / Livreurs / Support —
 /// miroir de [SellerMessagesScreen] pour le vendeur. Signalé manquant dans le
@@ -73,7 +74,7 @@ class _BuyerMessagesScreenState extends State<BuyerMessagesScreen> {
                 future: _conversationsFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return _buildErrorState(colors, snapshot.error);

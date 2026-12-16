@@ -21,6 +21,7 @@ import 'courier_messages_screen.dart';
 import 'courier_profile_screen.dart';
 import 'notifications_screen.dart';
 import 'courier_deliveries_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Courier's main dashboard: online/offline toggle (état local, pas de
 /// notion backend de disponibilité), évolution des gains, objectif du
@@ -117,7 +118,7 @@ class _CourierDashboardScreenState extends State<CourierDashboardScreen> {
                 future: _verifiedFuture,
                 builder: (context, verifiedSnapshot) {
                   if (verifiedSnapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (verifiedSnapshot.hasError) {
                     return _buildErrorState(colors, verifiedSnapshot.error);
@@ -129,7 +130,7 @@ class _CourierDashboardScreenState extends State<CourierDashboardScreen> {
                     future: _dashboardFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const LoadingView();
                       }
                       if (snapshot.hasError || !snapshot.hasData) {
                         return _buildErrorState(colors, snapshot.error);

@@ -5,6 +5,7 @@ import '../services/address_service.dart';
 import '../services/api_client.dart';
 import '../services/location_service.dart';
 import '../theme/app_color_scheme.dart';
+import '../widgets/skeleton.dart';
 
 /// "Adresses enregistrées" — reached from [ProfileScreen]'s account
 /// settings section.
@@ -81,7 +82,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                 future: _addressesFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return _buildErrorState(colors, snapshot.error);

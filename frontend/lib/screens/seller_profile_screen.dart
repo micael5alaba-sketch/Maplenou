@@ -28,6 +28,7 @@ import 'seller_opening_hours_screen.dart';
 import 'vendor_catalog_screen.dart';
 import 'wallet_screen.dart';
 import 'home_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// "Profil" tab of the seller space: shop identity, wallet shortcut,
 /// editable shop settings, help and logout.
@@ -177,7 +178,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                 future: _profileFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError || !snapshot.hasData) {
                     return _buildErrorState(colors, snapshot.error);

@@ -47,17 +47,52 @@ class ApiClient {
   /// milieu d'une action, ex. ajout de produit).
   Future<bool>? _refreshInFlight;
 
-  Future<dynamic> get(String path, {Map<String, String>? query}) =>
-      _send('GET', path, query: query);
+  /// Réponses GET récentes : revenir sur un écran qu'on vient de quitter est instantané. Durée volontairement
+  /// courte, et tout le cache est vidé dès qu'une écriture (POST/PUT/PATCH/DELETE) est faite, pour ne jamais
+  /// montrer une donnée que l'utilisateur vient de modifier.
+  static const _getCacheTtl = Duration(seconds: 8);
+  static const _liveSegments = ['unread', 'notification', 'available', 'tracking', 'location', 'presence', 'messages'];
+  final Map<String, ({DateTime at, dynamic data})> _getCache = {};
+  final Map<String, Future<dynamic>> _getInFlight = {};
+
+  /// À appeler à la connexion et à la déconnexion : le cache ne doit jamais passer d'un compte à l'autre.
+  void clearCache() {
+    _getCache.clear();
+    _getInFlight.clear();
+  }
+
+  Future<dynamic> get(String path, {Map<String, String>? query}) {
+    final lower = path.toLowerCase();
+    if (_liveSegments.any(lower.contains)) return _send('GET', path, query: query);
+    final key = '$path?${query?.entries.map((e) => '${e.key}=${e.value}').join('&') ?? ''}';
+    final cached = _getCache[key];
+    if (cached != null && DateTime.now().difference(cached.at) < _getCacheTtl) {
+      return Future.value(cached.data);
+    }
+    // Deux écrans qui demandent la même chose en même temps partagent une seule requête.
+    return _getInFlight[key] ??= _send('GET', path, query: query).then((data) {
+      _getCache[key] = (at: DateTime.now(), data: data);
+      return data;
+    }).whenComplete(() => _getInFlight.remove(key));
+  }
 
   Future<dynamic> post(String path, {Object? body, Map<String, String>? headers}) =>
-      _send('POST', path, body: body, headers: headers);
+      _write('POST', path, body: body, headers: headers);
 
-  Future<dynamic> patch(String path, {Object? body}) => _send('PATCH', path, body: body);
+  Future<dynamic> patch(String path, {Object? body}) => _write('PATCH', path, body: body);
 
-  Future<dynamic> put(String path, {Object? body}) => _send('PUT', path, body: body);
+  Future<dynamic> put(String path, {Object? body}) => _write('PUT', path, body: body);
 
-  Future<dynamic> delete(String path, {Object? body}) => _send('DELETE', path, body: body);
+  Future<dynamic> delete(String path, {Object? body}) => _write('DELETE', path, body: body);
+
+  Future<dynamic> _write(String method, String path, {Object? body, Map<String, String>? headers}) async {
+    _getCache.clear();
+    try {
+      return await _send(method, path, body: body, headers: headers);
+    } finally {
+      _getCache.clear();
+    }
+  }
 
   Future<dynamic> _send(
     String method,

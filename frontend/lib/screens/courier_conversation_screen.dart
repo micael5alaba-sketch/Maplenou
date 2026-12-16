@@ -6,6 +6,7 @@ import '../services/courier_messaging_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/chat_bubble.dart';
 import '../widgets/message_input_bar.dart';
+import '../widgets/skeleton.dart';
 
 /// One conversation thread — reached from [CourierMessagesScreen].
 /// Mirrors [SellerConversationScreen], backed by [CourierMessagingService]
@@ -88,7 +89,7 @@ class _CourierConversationScreenState extends State<CourierConversationScreen> {
                 future: _messagesFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   // Même correction que SellerConversationScreen : le backend renvoie du plus
                   // récent au plus ancien, on inverse pour un affichage chronologique.

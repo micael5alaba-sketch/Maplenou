@@ -6,6 +6,7 @@ import '../services/service_client_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/support_ui.dart';
 import 'service_client_ticket_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Nouvelle demande d'aide : catégorie, sujet, description, numéro de commande facultatif.
 class ServiceClientNewTicketScreen extends StatefulWidget {
@@ -71,7 +72,7 @@ class _ServiceClientNewTicketScreenState extends State<ServiceClientNewTicketScr
           future: _categories,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const LoadingView();
             }
             if (snapshot.hasError) {
               final e = snapshot.error;

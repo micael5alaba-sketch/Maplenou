@@ -104,11 +104,13 @@ class AuthService {
       }
     }
     ServiceClientService().reset();
+    ApiClient().clearCache();
     await tokenStorage.clear();
     await FirebaseAuthBridge().signOut();
   }
 
   Future<UserModel> _storeSessionAndReturnUser(Map<String, dynamic> data) async {
+    ApiClient().clearCache();
     await TokenStorage().saveTokens(
       accessToken: data['accessToken'] as String,
       refreshToken: data['refreshToken'] as String,

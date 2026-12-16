@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../services/courier_pin_service.dart';
 import '../theme/app_color_scheme.dart';
+import '../widgets/skeleton.dart';
 
 enum _PinStep { enterCurrent, enterNew, confirmNew }
 
@@ -123,7 +124,7 @@ class _CourierPinSettingsScreenState extends State<CourierPinSettingsScreen> {
           children: [
             _buildHeader(colors),
             if (_isLoading)
-              const Expanded(child: Center(child: CircularProgressIndicator()))
+              const Expanded(child: LoadingView())
             else
               Expanded(
                 child: Padding(

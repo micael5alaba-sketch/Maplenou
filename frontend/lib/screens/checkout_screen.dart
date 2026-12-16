@@ -16,6 +16,7 @@ import '../widgets/payment_method_option_tile.dart';
 import 'addresses_screen.dart';
 import 'order_tracking_screen.dart';
 import 'payment_success_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// "Paiement" — delivery address, payment method choice, order summary.
 ///
@@ -221,7 +222,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           future: _loadFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const LoadingView();
             }
             if (snapshot.hasError || !snapshot.hasData) {
               return _buildErrorState(colors, snapshot.error);

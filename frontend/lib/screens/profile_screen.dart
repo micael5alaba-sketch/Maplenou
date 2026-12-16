@@ -37,6 +37,7 @@ import 'my_orders_screen.dart';
 import 'my_reviews_screen.dart';
 import 'seller_conversation_screen.dart';
 import 'seller_registration_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// "Profil" tab: user identity, quick activity shortcuts, account settings
 /// and support links, plus the fixed bottom navigation.
@@ -341,7 +342,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 future: _profileFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError || !snapshot.hasData) {
                     return _buildErrorState(snapshot.error);

@@ -12,6 +12,7 @@ import 'courier_dashboard_screen.dart';
 import 'courier_deliveries_screen.dart';
 import 'courier_profile_screen.dart';
 import 'notifications_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// Courier's conversation list, split into "Clients" (BUYER_COURIER),
 /// "Vendeurs" (SELLER_COURIER) and "Support" — backed by
@@ -115,7 +116,7 @@ class _CourierMessagesScreenState extends State<CourierMessagesScreen> {
                 future: _conversationsFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   final conversations = snapshot.data ?? const [];
                   if (conversations.isEmpty) {

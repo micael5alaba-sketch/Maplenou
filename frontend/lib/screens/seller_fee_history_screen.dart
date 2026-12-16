@@ -5,6 +5,7 @@ import '../services/api_client.dart';
 import '../services/seller_fee_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
+import '../widgets/skeleton.dart';
 
 /// Historique des frais mensuels d'activité (un par mois : dû, partiellement
 /// payé, payé ou annulé) — `GET /api/seller/fees/history`.
@@ -72,7 +73,7 @@ class _SellerFeeHistoryScreenState extends State<SellerFeeHistoryScreen> {
                 future: _future,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return Center(

@@ -6,6 +6,7 @@ import '../services/my_orders_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/my_order_card.dart';
 import 'order_receipt_screen.dart';
+import '../widgets/skeleton.dart';
 
 /// "Mes Commandes" — reached from [ProfileScreen]'s activity section.
 ///
@@ -46,7 +47,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 future: _ordersFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return _buildErrorState(colors, snapshot.error);
