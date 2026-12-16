@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/skeleton.dart';
 import '../services/app_download_prompt.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
@@ -78,20 +79,38 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadData() async {
     setState(() {
-      _isLoading = true;
       _error = null;
+      if (_categories.isEmpty && _products.isEmpty) _isLoading = true;
     });
+    // 1) Affichage immédiat de ce qu'on avait vu la dernière fois (s'il y a quelque chose).
+    if (_categories.isEmpty && _products.isEmpty) {
+      final cachedCategories = await _categoryService.getCachedCategories();
+      final cachedProducts = await _productService.getCachedPopularProducts();
+      if (!mounted) return;
+      if (cachedCategories != null && cachedProducts != null) {
+        setState(() {
+          _categories = cachedCategories;
+          _products = cachedProducts;
+          _isLoading = false;
+        });
+      }
+    }
+    // 2) Données fraîches : les deux requêtes partent en même temps (avant, l'une attendait l'autre).
     try {
-      final categories = await _categoryService.getCategories();
-      final products = await _productService.getPopularProducts();
+      final results = await Future.wait([
+        _categoryService.getCategories(),
+        _productService.getPopularProducts(),
+      ]);
       if (!mounted) return;
       setState(() {
-        _categories = categories;
-        _products = products;
+        _categories = results[0] as List<CategoryModel>;
+        _products = results[1] as List<ProductModel>;
         _isLoading = false;
       });
     } catch (_) {
       if (!mounted) return;
+      // Des données sont déjà affichées : on les garde, sans message d'erreur.
+      if (_categories.isNotEmpty || _products.isNotEmpty) return;
       setState(() {
         _error = "Impossible de joindre le serveur. Vérifie que le backend tourne bien.";
         _isLoading = false;
@@ -194,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return Center(child: CircularProgressIndicator(color: context.colors.primary));
+      return const HomeSkeleton();
     }
     if (_error != null) {
       return Center(

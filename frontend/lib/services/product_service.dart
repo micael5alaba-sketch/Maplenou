@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
 import '../models/product_model.dart';
+import 'catalog_cache.dart';
 
 /// One page of catalog results plus the cursor to fetch the next one —
 /// mirrors the backend's `CursorPage<ProductSummaryResponse>`.
@@ -24,6 +25,17 @@ class ProductService {
   /// page of the catalog. Swap for a dedicated endpoint once one exists.
   Future<List<ProductModel>> getPopularProducts({int size = 8}) async {
     return (await _fetchCatalog(size: size)).products;
+  }
+
+  /// Derniers produits populaires vus sur cet appareil (affichage immédiat), ou null si aucun.
+  Future<List<ProductModel>?> getCachedPopularProducts({int size = 8}) async {
+    final body = await CatalogCache.read('popular_$size');
+    if (body == null) return null;
+    try {
+      return _parsePage(body).products;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Catalog results, optionally filtered by category/prix/recherche.
@@ -56,7 +68,7 @@ class ProductService {
   Future<Map<String, dynamic>> getProductDetail(String slug) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}/api/products/$slug');
     final response = await http.get(uri).timeout(
-      const Duration(seconds: 8),
+      const Duration(seconds: 45),
       onTimeout: () => throw Exception('Le serveur ne répond pas (délai dépassé)'),
     );
 
@@ -85,7 +97,7 @@ class ProductService {
 
     final uri = Uri.parse('${ApiConfig.baseUrl}/api/products').replace(queryParameters: query);
     final response = await http.get(uri).timeout(
-      const Duration(seconds: 8),
+      const Duration(seconds: 45),
       onTimeout: () => throw Exception('Le serveur ne répond pas (délai dépassé)'),
     );
 
@@ -93,7 +105,14 @@ class ProductService {
       throw Exception('Échec du chargement des produits (${response.statusCode})');
     }
 
-    final page = jsonDecode(response.body) as Map<String, dynamic>;
+    final isPlainFirstPage = categoryId == null && shopId == null && minPrice == null && maxPrice == null &&
+        (search == null || search.trim().isEmpty) && cursor == null;
+    if (isPlainFirstPage) CatalogCache.write('popular_$size', response.body);
+    return _parsePage(response.body);
+  }
+
+  CatalogPage _parsePage(String body) {
+    final page = jsonDecode(body) as Map<String, dynamic>;
     final content = page['content'] as List<dynamic>? ?? [];
     return CatalogPage(
       products: content.map((json) => ProductModel.fromSummaryJson(json as Map<String, dynamic>)).toList(),

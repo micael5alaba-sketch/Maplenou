@@ -16,6 +16,7 @@ import '../widgets/custom_bottom_navigation.dart';
 import '../widgets/filter_pill.dart';
 import '../widgets/product_card.dart';
 import '../widgets/search_field.dart';
+import '../widgets/skeleton.dart';
 import 'cart_screen.dart';
 import 'favorites_screen.dart';
 import 'home_screen.dart';
@@ -482,7 +483,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   Widget _buildResultsGrid() {
     if (_isLoading) {
-      return Center(child: CircularProgressIndicator(color: context.colors.primary));
+      return const SingleChildScrollView(physics: NeverScrollableScrollPhysics(), child: ProductGridSkeleton(count: 8));
     }
     if (_error != null) {
       return Center(
