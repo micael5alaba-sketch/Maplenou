@@ -11,6 +11,7 @@ import 'screens/splash_screen.dart';
 import 'services/locale_controller.dart';
 import 'services/push_notification_service.dart';
 import 'config/feature_flags.dart';
+import 'services/product_link_handler.dart';
 import 'services/reseller_link_handler.dart';
 import 'services/theme_controller.dart';
 import 'theme/app_theme.dart';
@@ -44,6 +45,9 @@ class _MaplenouAppState extends State<MaplenouApp> {
     // Lien partenaire revendeur ouvert sur le web (/?ref=code) : enregistre le clic d'attribution.
     final ref = kIsWeb ? Uri.base.queryParameters['ref'] : null;
     if (FeatureFlags.resellerProgram && ref != null && ref.isNotEmpty) handleResellerRef(ref);
+    // Lien de partage d'un article (/?produit=slug) : ouvre directement la fiche.
+    final productSlug = kIsWeb ? Uri.base.queryParameters['produit'] : null;
+    if (productSlug != null && productSlug.isNotEmpty) handleProductLink(productSlug);
   }
 
   @override

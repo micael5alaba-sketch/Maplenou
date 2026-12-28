@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../config/api_config.dart';
 import '../models/product_detail_model.dart';
 import '../models/product_model.dart';
 import '../services/api_client.dart';
@@ -224,7 +225,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           IconButton(
             icon: const Icon(Icons.share_outlined),
             onPressed: () => Share.share(
-              '${widget.product.name} — ${formatFcfa(widget.product.price)} sur Maplenou',
+              '${widget.product.name} — ${formatFcfa(widget.product.price)} sur Maplenou\n'
+              '${ApiConfig.productShareUrl(widget.product.slug)}',
             ),
           ),
           IconButton(

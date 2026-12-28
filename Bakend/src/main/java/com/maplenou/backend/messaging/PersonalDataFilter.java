@@ -15,11 +15,20 @@ public final class PersonalDataFilter {
             "(?i)\\b(whatsapp|whats app|telegram|instagram|facebook|messenger|tiktok|snapchat|imo)\\b|@[a-zA-Z0-9._]{3,}"
     );
 
+    /**
+     * Liens de carte envoyés par le bouton « Envoyer ma position » (Google Maps, OpenStreetMap) : ils contiennent des
+     * coordonnées GPS (suites de chiffres) qui ressembleraient à un numéro de téléphone. Retirés avant l'analyse, le
+     * reste du message reste filtré.
+     */
+    private static final Pattern MAP_LINK = Pattern.compile(
+            "(?i)https?://(?:www\\.)?(?:google\\.[a-z.]+/maps|maps\\.google\\.[a-z.]+|maps\\.app\\.goo\\.gl|goo\\.gl/maps|openstreetmap\\.org)[^\\s]*");
+
     private PersonalDataFilter() {
     }
 
     public static boolean containsPersonalData(String text) {
         if (text == null || text.isBlank()) return false;
+        text = MAP_LINK.matcher(text).replaceAll(" ");
         return PHONE.matcher(text).find()
                 || EMAIL.matcher(text).find()
                 || SOCIAL_KEYWORDS.matcher(text).find();

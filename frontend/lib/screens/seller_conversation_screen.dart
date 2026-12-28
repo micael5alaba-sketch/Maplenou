@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/live_chat_controller.dart';
+import '../services/location_service.dart';
 import '../services/seller_messaging_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../widgets/chat_bubble.dart';
@@ -38,6 +39,7 @@ class _SellerConversationScreenState extends State<SellerConversationScreen> {
     "J'arrive dans 5 min",
     'Merci pour votre commande !',
     'Le colis est prêt',
+    'Pouvez-vous m\'envoyer votre position ?',
   ];
 
   @override
@@ -88,6 +90,31 @@ class _SellerConversationScreenState extends State<SellerConversationScreen> {
 
   Future<void> _handleSend(String content) => _chat.send(content);
 
+  /// Envoie la position actuelle sous forme de lien de carte : le vendeur (ou le livreur) peut l'ouvrir en un geste.
+  Future<void> _sendLocation() async {
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Envoyer votre position ?'),
+        content: const Text('Un lien vers votre position actuelle sera envoyé dans cette conversation.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Annuler')),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Envoyer')),
+        ],
+      ),
+    );
+    if (accepted != true) return;
+    try {
+      final position = await LocationService().getCurrentPosition();
+      await _chat.send('Ma position : https://www.google.com/maps?q=${position.latitude},${position.longitude}');
+    } on LocationException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -110,7 +137,7 @@ class _SellerConversationScreenState extends State<SellerConversationScreen> {
                         ),
             ),
             _buildQuickReplies(colors),
-            MessageInputBar(onSend: _handleSend),
+            MessageInputBar(onSend: _handleSend, onSendLocation: _sendLocation),
           ],
         ),
       ),

@@ -34,6 +34,7 @@ public class RefundService {
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
     private final AuditService auditService;
+    private final com.maplenou.backend.notification.NotificationService notificationService;
 
     /**
      * Montant réellement payé par l'acheteur pour cette sous-commande : produits (prix affichés) + livraison, moins la
@@ -147,6 +148,8 @@ public class RefundService {
         refundRepository.save(refund);
         auditService.log(actorId, AuditAction.REFUND_PAID, "ORDER_REFUND", refund.getId(),
                 "Remboursement de " + refund.getAmount() + " FCFA effectué", ip);
+        orderRepository.findById(refund.getOrderId()).ifPresent(order -> notificationService.refundPaid(
+                refund.getBuyerId(), order.getId(), order.getOrderNumber(), refund.getAmount()));
         return toResponse(refund);
     }
 

@@ -1,4 +1,6 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/chat_message_model.dart';
 import '../theme/app_color_scheme.dart';
@@ -37,10 +39,7 @@ class ChatBubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
-              message.content,
-              style: TextStyle(color: isMine ? Colors.white : colors.textDark, height: 1.3),
-            ),
+            _buildContent(isMine ? Colors.white : colors.textDark),
             const SizedBox(height: 4),
             Text(
               _formatTime(message.sentAt),
@@ -54,6 +53,30 @@ class ChatBubble extends StatelessWidget {
       ),
     );
   }
+
+  /// Texte du message avec ses liens (https://...) cliquables : produit partagé, position envoyée sur la carte...
+  Widget _buildContent(Color color) {
+    final style = TextStyle(color: color, height: 1.3);
+    final matches = _linkPattern.allMatches(message.content).toList();
+    if (matches.isEmpty) return Text(message.content, style: style);
+    final spans = <InlineSpan>[];
+    var cursor = 0;
+    for (final m in matches) {
+      if (m.start > cursor) spans.add(TextSpan(text: message.content.substring(cursor, m.start)));
+      final url = m.group(0)!;
+      spans.add(TextSpan(
+        text: url,
+        style: const TextStyle(decoration: TextDecoration.underline, fontWeight: FontWeight.w600),
+        recognizer: TapGestureRecognizer()
+          ..onTap = () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+      ));
+      cursor = m.end;
+    }
+    if (cursor < message.content.length) spans.add(TextSpan(text: message.content.substring(cursor)));
+    return Text.rich(TextSpan(style: style, children: spans));
+  }
+
+  static final _linkPattern = RegExp(r'https?://[^\s]+');
 
   String _formatTime(DateTime dateTime) {
     final hour = dateTime.hour.toString().padLeft(2, '0');

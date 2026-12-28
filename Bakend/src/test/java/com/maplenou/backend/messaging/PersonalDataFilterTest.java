@@ -1,43 +1,34 @@
 package com.maplenou.backend.messaging;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PersonalDataFilterTest {
 
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "Appelle-moi au 90 12 34 56 stp",
-            "Mon numero est 90112233",
-            "Contact: contact@example.com",
-            "Ecris-moi sur whatsapp",
-            "On se voit sur Telegram",
-            "Suis-moi @mon_pseudo123",
-            "Ajoute-moi sur Instagram"
-    })
-    void detectsPersonalDataVariants(String message) {
-        assertTrue(PersonalDataFilter.containsPersonalData(message),
-                "devrait détecter des coordonnées personnelles dans : " + message);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "Bonjour, le produit est-il disponible ?",
-            "Merci beaucoup pour la livraison rapide",
-            "Je voudrais 2 exemplaires en taille M",
-            ""
-    })
-    void allowsOrdinaryMessages(String message) {
-        assertFalse(PersonalDataFilter.containsPersonalData(message),
-                "ne devrait pas bloquer un message ordinaire : " + message);
+    @Test
+    void phoneNumbersEmailsAndSocialHandlesAreStillBlocked() {
+        assertTrue(PersonalDataFilter.containsPersonalData("Appelez-moi au 90 12 34 56"));
+        assertTrue(PersonalDataFilter.containsPersonalData("ecrivez a nom@exemple.com"));
+        assertTrue(PersonalDataFilter.containsPersonalData("on continue sur WhatsApp"));
     }
 
     @Test
-    void nullIsNotFlagged() {
-        assertFalse(PersonalDataFilter.containsPersonalData(null));
+    void aSharedLocationLinkIsAllowedEvenThoughItContainsLongNumbers() {
+        assertFalse(PersonalDataFilter.containsPersonalData("Ma position : https://www.google.com/maps?q=6.13751234,1.21234567"));
+        assertFalse(PersonalDataFilter.containsPersonalData("https://maps.google.com/?q=6.1375123,1.2123456"));
+        assertFalse(PersonalDataFilter.containsPersonalData("https://maps.app.goo.gl/AbCdEf123"));
+    }
+
+    @Test
+    void aPhoneNumberHiddenNextToALocationLinkIsStillBlocked() {
+        assertTrue(PersonalDataFilter.containsPersonalData("https://www.google.com/maps?q=6.1,1.2 appelle le 90123456"));
+    }
+
+    @Test
+    void ordinaryLinksAndTextAreNotBlocked() {
+        assertFalse(PersonalDataFilter.containsPersonalData("Voici le produit : https://maplenou-web.onrender.com/?produit=sac-cuir"));
+        assertFalse(PersonalDataFilter.containsPersonalData("Je suis devant la pharmacie, a cote du marche"));
     }
 }

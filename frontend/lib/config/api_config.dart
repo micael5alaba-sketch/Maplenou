@@ -59,6 +59,16 @@ class ApiConfig {
     return envUrl.isNotEmpty ? envUrl : 'https://maplenou-site.onrender.com/telecharger';
   }
 
+  /// Adresse publique de l'application web : sert aux liens de partage d'un article (`/?produit=<slug>`), qui
+  /// s'ouvrent dans le navigateur de la personne, même sans l'application. Remplaçable par `--dart-define=WEB_APP_URL=...`.
+  static String get webAppUrl {
+    const envUrl = String.fromEnvironment('WEB_APP_URL');
+    return envUrl.isNotEmpty ? envUrl : 'https://maplenou-web.onrender.com';
+  }
+
+  /// Lien en ligne vers la fiche d'un produit.
+  static String productShareUrl(String slug) => '$webAppUrl/?produit=${Uri.encodeQueryComponent(slug)}';
+
   static String get supportBaseUrl {
     const envUrl = String.fromEnvironment('SUPPORT_API_URL');
     if (envUrl.isNotEmpty) return envUrl;

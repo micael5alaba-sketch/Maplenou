@@ -7,7 +7,10 @@ import '../theme/app_color_scheme.dart';
 class MessageInputBar extends StatefulWidget {
   final ValueChanged<String> onSend;
 
-  const MessageInputBar({super.key, required this.onSend});
+  /// Bouton « Envoyer ma position » (épingle) : absent si null.
+  final VoidCallback? onSendLocation;
+
+  const MessageInputBar({super.key, required this.onSend, this.onSendLocation});
 
   @override
   State<MessageInputBar> createState() => _MessageInputBarState();
@@ -42,6 +45,12 @@ class _MessageInputBarState extends State<MessageInputBar> {
         ),
         child: Row(
           children: [
+            if (widget.onSendLocation != null)
+              IconButton(
+                tooltip: 'Envoyer ma position',
+                icon: Icon(Icons.location_on_outlined, color: colors.primary),
+                onPressed: widget.onSendLocation,
+              ),
             Expanded(
               child: TextField(
                 controller: _controller,

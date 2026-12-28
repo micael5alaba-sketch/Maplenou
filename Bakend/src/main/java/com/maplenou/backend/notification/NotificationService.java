@@ -56,6 +56,16 @@ public class NotificationService {
                 Map.of("type", "ORDER_CANCELLED", "orderId", orderId.toString()));
     }
 
+    /** Le remboursement a été payé (mobile money / carte) par le Super Admin : l'acheteur est prévenu. */
+    @Async
+    public void refundPaid(UUID buyerId, UUID orderId, String orderNumber, BigDecimal amount) {
+        String title = "Remboursement effectué";
+        String body = "Votre remboursement de " + amount.setScale(0, java.math.RoundingMode.HALF_UP)
+                + " FCFA pour la commande " + orderNumber + " a été envoyé.";
+        send(buyerId, title, body, "REFUND_PAID", orderId.toString(),
+                Map.of("type", "REFUND_PAID", "orderId", orderId.toString()));
+    }
+
     // ── Sous-commandes ────────────────────────────────────────────────────────
 
     @Async
