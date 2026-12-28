@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Commission integree au prix affiche : 5 % (Standard) / 3 % (Prix eleves) sur le prix de base. */
+/** Commission integree au prix affiche : 5 % unique pour toutes les categories (mise a jour des frais V2). */
 class CommissionServiceTest {
 
     @Test
@@ -16,8 +16,8 @@ class CommissionServiceTest {
     }
 
     @Test
-    void highPriceCategoryRateIsThreePercent() {
-        assertEquals(0, new BigDecimal("0.0300").compareTo(CommissionService.rateFor(SellerFeeCategory.HIGH_PRICE)));
+    void highPriceCategoryRateIsAlsoFivePercent() {
+        assertEquals(0, new BigDecimal("0.0500").compareTo(CommissionService.rateFor(SellerFeeCategory.HIGH_PRICE)));
     }
 
     @Test
@@ -30,10 +30,10 @@ class CommissionServiceTest {
 
     @Test
     void highPriceCategoryExample() {
-        // 30 000 * 3 % = 900 => 30 900
-        BigDecimal base = new BigDecimal("30000");
-        assertEquals(0, new BigDecimal("900").compareTo(CommissionService.commissionPerUnit(base, SellerFeeCategory.HIGH_PRICE)));
-        assertEquals(0, new BigDecimal("30900").compareTo(CommissionService.displayPrice(base, SellerFeeCategory.HIGH_PRICE)));
+        // 20 000 * 5 % = 1 000 => 21 000 (exemple du document V2, meme taux en Categorie 2)
+        BigDecimal base = new BigDecimal("20000");
+        assertEquals(0, new BigDecimal("1000").compareTo(CommissionService.commissionPerUnit(base, SellerFeeCategory.HIGH_PRICE)));
+        assertEquals(0, new BigDecimal("21000").compareTo(CommissionService.displayPrice(base, SellerFeeCategory.HIGH_PRICE)));
     }
 
     @Test

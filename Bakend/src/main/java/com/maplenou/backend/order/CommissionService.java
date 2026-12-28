@@ -15,9 +15,9 @@ import java.math.RoundingMode;
  * acheteurs", qui remplace l'ancien bareme 25 % / 22,5 % preleve sur le vendeur).
  *
  * Le vendeur definit un prix de base ; l'acheteur voit et paie ce prix de base + la commission,
- * calculee sur le prix de base (hors livraison) selon la categorie tarifaire du vendeur :
- *   Categorie 1 - Standard      : 5 %
- *   Categorie 2 - Prix eleves   : 3 %
+ * calculee sur le prix de base (hors livraison). Depuis la mise a jour des frais V2 (26/12/2026) la commission
+ * est UNIQUE (5 % par defaut, modifiable par le Super Admin, voir FeeSettingsService) : les categories du vendeur
+ * (Standard / Prix eleves) ne servent plus qu'a fixer les frais mensuels.
  * La commission n'est jamais un supplement ajoute au paiement et n'est pas preleve sur le solde
  * du vendeur : celui-ci recoit son prix de base (net = somme des prix de base).
  *
@@ -30,11 +30,21 @@ import java.math.RoundingMode;
 @Service
 public class CommissionService {
 
-    private static final BigDecimal RATE_STANDARD = new BigDecimal("0.0500");
-    private static final BigDecimal RATE_HIGH_PRICE = new BigDecimal("0.0300");
+    /** Taux courant (chargé depuis fee_settings au démarrage et à chaque changement par le Super Admin). */
+    private static volatile BigDecimal currentRate = new BigDecimal("0.0500");
+
+    /** Appelé par FeeSettingsService : le nouveau taux ne s'applique qu'aux nouvelles commandes. */
+    public static void configureRate(BigDecimal rate) {
+        currentRate = rate;
+    }
+
+    /** Taux de commission applicable (identique pour toutes les catégories de vendeurs). */
+    public static BigDecimal currentRate() {
+        return currentRate;
+    }
 
     public static BigDecimal rateFor(SellerFeeCategory category) {
-        return category == SellerFeeCategory.HIGH_PRICE ? RATE_HIGH_PRICE : RATE_STANDARD;
+        return currentRate;
     }
 
     /** Commission incluse dans le prix affiche d'UNE unite (FCFA entier, 2 decimales de stockage). */

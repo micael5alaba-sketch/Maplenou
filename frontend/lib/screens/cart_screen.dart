@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/cart_model.dart';
 import '../services/api_client.dart';
 import '../services/cart_service.dart';
+import '../services/fee_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_logo.dart';
@@ -203,6 +204,26 @@ class _CartScreenState extends State<CartScreen> {
                 Text('Sous-total (${cart.itemCount} article${cart.itemCount > 1 ? 's' : ''})', style: TextStyle(color: colors.textMuted)),
                 Text(formatFcfa(cart.totalAmount), style: TextStyle(fontWeight: FontWeight.bold, color: colors.textDark)),
               ],
+            ),
+            const SizedBox(height: 6),
+            FutureBuilder<num>(
+              future: FeeService().getServiceFee(),
+              initialData: FeeService.defaultServiceFee,
+              builder: (context, snapshot) => Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Frais de service', style: TextStyle(color: colors.textMuted)),
+                  Text(formatFcfa(snapshot.data ?? FeeService.defaultServiceFee), style: TextStyle(color: colors.textDark)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Les frais de livraison sont calculés à l\'étape suivante, selon votre adresse.',
+                style: TextStyle(fontSize: 11, color: colors.textMuted),
+              ),
             ),
             const SizedBox(height: 12),
             PrimaryButton(

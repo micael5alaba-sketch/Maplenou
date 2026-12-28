@@ -54,6 +54,30 @@ public class RefundService {
     }
 
     /**
+     * Frais de service remboursés avec ce remboursement (mise à jour des frais V2) : annulation avant acceptation, refus
+     * du vendeur, produit indisponible, annulation décidée par l'admin. Ils sont payés une seule fois par commande, donc
+     * remboursés une seule fois : avec le remboursement qui clôt TOUTE la commande (toutes les autres sous-commandes
+     * sont déjà remboursées pour un de ces motifs). Un retour ou une réclamation ne rembourse jamais les frais de service.
+     */
+    private BigDecimal serviceFeeRefundedWith(SubOrder so) {
+        Order order = so.getOrder();
+        if (order.isServiceFeeRefunded() || order.getServiceFee() == null || order.getServiceFee().signum() == 0) {
+            return BigDecimal.ZERO;
+        }
+        for (SubOrder other : order.getSubOrders()) {
+            if (other.getId().equals(so.getId())) continue;
+            boolean refunded = refundRepository.existsBySubOrderIdAndReasonCode(other.getId(), RefundReason.SELLER_REJECTED)
+                    || refundRepository.existsBySubOrderIdAndReasonCode(other.getId(), RefundReason.BUYER_CANCELLED)
+                    || refundRepository.existsBySubOrderIdAndReasonCode(other.getId(), RefundReason.CANCELLATION_APPROVED)
+                    || refundRepository.existsBySubOrderIdAndReasonCode(other.getId(), RefundReason.ADMIN_CANCELLED);
+            if (!refunded) return BigDecimal.ZERO;
+        }
+        order.setServiceFeeRefunded(true);
+        orderRepository.save(order);
+        return order.getServiceFee();
+    }
+
+    /**
      * Crée le remboursement d'une sous-commande payée. Idempotent : un second appel pour le même motif ne crée
      * rien (protection contre les doubles remboursements).
      *
@@ -65,11 +89,12 @@ public class RefundService {
             return false;
         }
         Instant now = Instant.now();
+        BigDecimal amount = paidAmountFor(so).add(serviceFeeRefundedWith(so));
         refundRepository.save(OrderRefund.builder()
                 .orderId(so.getOrder().getId())
                 .subOrderId(so.getId())
                 .buyerId(so.getOrder().getBuyer().getId())
-                .amount(paidAmountFor(so))
+                .amount(amount)
                 .reasonCode(reason)
                 .reasonText(reasonText)
                 .createdAt(now)

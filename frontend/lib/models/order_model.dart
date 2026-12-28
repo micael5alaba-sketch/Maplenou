@@ -117,6 +117,9 @@ class OrderModel {
   final String status;
   final num totalAmount;
   final num discountAmount;
+
+  /// Frais de service (une fois par paiement), déjà inclus dans [totalAmount].
+  final num serviceFee;
   final String? paymentReference;
   final OrderDeliveryAddressModel? deliveryAddress;
   final List<SubOrderSummaryModel> subOrders;
@@ -137,6 +140,7 @@ class OrderModel {
     required this.status,
     required this.totalAmount,
     required this.discountAmount,
+    this.serviceFee = 0,
     this.paymentReference,
     this.deliveryAddress,
     required this.subOrders,
@@ -156,6 +160,7 @@ class OrderModel {
       status: json['status'] as String,
       totalAmount: json['totalAmount'] as num,
       discountAmount: json['discountAmount'] as num? ?? 0,
+      serviceFee: json['serviceFee'] as num? ?? 0,
       paymentReference: json['paymentReference'] as String?,
       deliveryAddress: addressJson != null ? OrderDeliveryAddressModel.fromJson(addressJson) : null,
       subOrders: subOrders,

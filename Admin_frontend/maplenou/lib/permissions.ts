@@ -29,6 +29,8 @@ export type Permission =
   | "DELIVERY_PRICING_READ"
   | "DELIVERY_PRICING_WRITE"
   | "REVENUE_READ"
+  | "FEE_SETTINGS_READ"
+  | "FEE_SETTINGS_WRITE"
   | "PAYOUTS_READ"
   | "PAYOUTS_PREPARE"
   | "PAYOUTS_APPROVE"
@@ -88,6 +90,7 @@ export const ROUTE_PERMISSIONS: Record<string, Permission> = {
   "/deliveries": "DELIVERIES_READ",
   "/delivery-pricing": "DELIVERY_PRICING_READ",
   "/revenue": "REVENUE_READ",
+  "/fee-settings": "FEE_SETTINGS_READ",
   "/service-client": "STAFF_MANAGE",
   "/service-client/open": "STAFF_MANAGE",
   "/payouts": "PAYOUTS_READ",

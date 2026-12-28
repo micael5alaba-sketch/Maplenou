@@ -511,6 +511,7 @@ class OrderLifecycleIntegrationTest extends AbstractIntegrationTest {
                 revenue.get("commissions").decimalValue()
                         .add(revenue.get("deliveryShare").decimalValue())
                         .add(revenue.get("sellerFees").decimalValue())
+                        .add(revenue.get("serviceFees").decimalValue())
                         // revenu net : les parts creditees aux partenaires revendeurs sont deduites
                         .subtract(revenue.get("partnerShares").decimalValue())));
         assertEquals(2, revenue.get("daily").size());

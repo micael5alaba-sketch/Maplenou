@@ -64,7 +64,7 @@ export default function SellerFeesPage() {
     <div>
       <PageHeader
         title="Changements de catégorie tarifaire"
-        subtitle="Demandes de passage STANDARD ↔ HIGH_PRICE (catégories tarifaires : commission intégrée 5 % / 3 %)"
+        subtitle="Demandes de passage STANDARD ↔ HIGH_PRICE (la catégorie ne fixe plus que les frais mensuels : 500 / 2 000 FCFA ; commission unique de 5 %)"
       />
 
       <div className="mb-4 flex gap-2">

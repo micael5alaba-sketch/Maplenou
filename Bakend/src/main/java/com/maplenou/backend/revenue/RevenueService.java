@@ -56,7 +56,7 @@ public class RevenueService {
 
         Map<LocalDate, BigDecimal[]> byDay = new TreeMap<>();
         for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
-            byDay.put(d, new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO});
+            byDay.put(d, new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO});
         }
 
         accumulate(byDay, 0, rows("SELECT so.commissionAmount, d.deliveredAt FROM Delivery d JOIN d.subOrder so "
@@ -66,14 +66,20 @@ public class RevenueService {
         accumulate(byDay, 2, rows("SELECT f.amount, f.createdAt FROM SellerFeeDeduction f "
                 + "WHERE f.createdAt >= :s AND f.createdAt < :e", start, end, null));
 
-        BigDecimal commissions = BigDecimal.ZERO, delivery = BigDecimal.ZERO, fees = BigDecimal.ZERO;
+        accumulate(byDay, 3, rows("SELECT o.serviceFee, o.createdAt FROM Order o WHERE o.serviceFeeRefunded = false "
+                + "AND o.status IN (com.maplenou.backend.order.OrderStatus.PAID, com.maplenou.backend.order.OrderStatus.CLOSED, "
+                + "com.maplenou.backend.order.OrderStatus.PARTIALLY_REFUNDED) "
+                + "AND o.createdAt >= :s AND o.createdAt < :e", start, end, null));
+
+        BigDecimal commissions = BigDecimal.ZERO, delivery = BigDecimal.ZERO, fees = BigDecimal.ZERO, serviceFees = BigDecimal.ZERO;
         List<RevenueSummaryResponse.DailyRevenue> daily = new ArrayList<>();
         for (Map.Entry<LocalDate, BigDecimal[]> e : byDay.entrySet()) {
             BigDecimal[] v = e.getValue();
             commissions = commissions.add(v[0]);
             delivery = delivery.add(v[1]);
             fees = fees.add(v[2]);
-            daily.add(new RevenueSummaryResponse.DailyRevenue(e.getKey(), v[0], v[1], v[2]));
+            serviceFees = serviceFees.add(v[3]);
+            daily.add(new RevenueSummaryResponse.DailyRevenue(e.getKey(), v[0], v[1], v[2], v[3]));
         }
         // Parts versées aux partenaires revendeurs (commissions créditées sur la période) : un coût, déduit du total.
         BigDecimal partnerShares = BigDecimal.ZERO;
@@ -82,8 +88,8 @@ public class RevenueService {
                 + "AND c.creditedAt >= :s AND c.creditedAt < :e", start, end, null)) {
             partnerShares = partnerShares.add(BigDecimal.valueOf(((Number) r[0]).longValue()));
         }
-        return new RevenueSummaryResponse(from, to, commissions, delivery, fees,
-                commissions.add(delivery).add(fees).subtract(partnerShares), partnerShares, daily);
+        return new RevenueSummaryResponse(from, to, commissions, delivery, fees, serviceFees,
+                commissions.add(delivery).add(fees).add(serviceFees).subtract(partnerShares), partnerShares, daily);
     }
 
     /** Lignes du registre pour une source, pagination classique (plus récentes d'abord). */
@@ -107,6 +113,17 @@ public class RevenueService {
                         + "JOIN e.delivery d JOIN d.subOrder so JOIN so.order o JOIN e.agent a "
                         + "WHERE e.createdAt >= :s AND e.createdAt < :e ORDER BY e.createdAt DESC";
                 count = "SELECT COUNT(e) FROM CourierEarning e WHERE e.createdAt >= :s AND e.createdAt < :e";
+            }
+            case SERVICE_FEE -> {
+                select = "SELECT o.id, o.orderNumber, b.fullName, o.serviceFee, o.createdAt FROM Order o JOIN o.buyer b "
+                        + "WHERE o.serviceFeeRefunded = false AND o.serviceFee > 0 "
+                        + "AND o.status IN (com.maplenou.backend.order.OrderStatus.PAID, com.maplenou.backend.order.OrderStatus.CLOSED, "
+                        + "com.maplenou.backend.order.OrderStatus.PARTIALLY_REFUNDED) "
+                        + "AND o.createdAt >= :s AND o.createdAt < :e ORDER BY o.createdAt DESC";
+                count = "SELECT COUNT(o) FROM Order o WHERE o.serviceFeeRefunded = false AND o.serviceFee > 0 "
+                        + "AND o.status IN (com.maplenou.backend.order.OrderStatus.PAID, com.maplenou.backend.order.OrderStatus.CLOSED, "
+                        + "com.maplenou.backend.order.OrderStatus.PARTIALLY_REFUNDED) "
+                        + "AND o.createdAt >= :s AND o.createdAt < :e";
             }
             default -> {
                 select = "SELECT f.id, m.billingMonth, sh.name, f.amount, f.createdAt FROM SellerFeeDeduction f "

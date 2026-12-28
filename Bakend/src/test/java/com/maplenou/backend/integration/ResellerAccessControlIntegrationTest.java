@@ -35,6 +35,7 @@ class ResellerAccessControlIntegrationTest extends AbstractIntegrationTest {
     @Order(1)
     void setup() throws Exception {
         superToken = login("+22890000000", "Micael2005@");
+        openResellerProgram(superToken);
         support = createStaffWithMfa(superToken, "SUPPORT_AGENT", false);
         auditor = createStaffWithMfa(superToken, "AUDITOR", false);
         deliveryAdmin = createStaffWithMfa(superToken, "DELIVERY_ADMIN", false);

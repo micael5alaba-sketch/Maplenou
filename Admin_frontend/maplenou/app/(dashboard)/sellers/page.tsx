@@ -31,6 +31,24 @@ export default function SellersPage() {
   const [loading, setLoading] = useState(true);
   const [actingId, setActingId] = useState<string | null>(null);
 
+  /** Correction de catégorie par l'administrateur : effective au 1er du mois suivant, avec motif et historique. */
+  async function correctCategory(s: SellerProfileResponse) {
+    const target = s.feeCategory === "HIGH_PRICE" ? "STANDARD" : "HIGH_PRICE";
+    const label = target === "HIGH_PRICE" ? "Prix élevés (2 000 FCFA/mois)" : "Standard (500 FCFA/mois)";
+    const notes = prompt(`Passer ${s.shopName} en catégorie ${label} au 1er du mois suivant.
+Motif de la correction :`);
+    if (!notes || !notes.trim()) return;
+    setActingId(s.id);
+    try {
+      await apiClient.post("/api/admin/seller-fees/category-corrections", { sellerProfileId: s.id, category: target, notes: notes.trim() });
+      alert("Correction enregistrée : elle prendra effet au 1er du mois suivant.");
+    } catch (e) {
+      alert(e instanceof ApiException ? e.message : "Erreur lors de la correction.");
+    } finally {
+      setActingId(null);
+    }
+  }
+
   function load() {
     setLoading(true);
     setError(null);
@@ -114,6 +132,11 @@ export default function SellersPage() {
                           Rejeter
                         </Button>
                       </div>
+                    )}
+                    {s.status === "APPROVED" && (
+                      <Button variant="secondary" onClick={() => correctCategory(s)} disabled={actingId === s.id}>
+                        Corriger la catégorie
+                      </Button>
                     )}
                   </td>
                 </tr>

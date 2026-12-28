@@ -9,6 +9,7 @@ import '../services/address_service.dart';
 import '../services/api_client.dart';
 import '../services/cart_service.dart';
 import '../services/delivery_pricing_service.dart';
+import '../services/fee_service.dart';
 import '../services/order_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
@@ -54,6 +55,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   /// Adresse refusée par le serveur (hors zone de livraison) : on ne peut pas commander tant qu'elle est choisie.
   bool _deliveryBlocked = false;
 
+  /// Frais de service (150 FCFA par commande), affichés avant la confirmation.
+  num _serviceFee = FeeService.defaultServiceFee;
+
   PaymentMethodType _selectedMethod = PaymentMethodType.tMoney;
   PaymentCountry _selectedCountry = PaymentCountry.togo;
   bool _isSubmitting = false;
@@ -75,6 +79,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
 
     final deliveryFee = await _resolveDeliveryFee(cart);
+    _serviceFee = await FeeService().getServiceFee();
     return (cart, addresses, deliveryFee);
   }
 
@@ -294,7 +299,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _buildContent(AppColorScheme colors, CartModel cart, List<AddressModel> addresses, num deliveryFee) {
     final subtotal = cart.totalAmount;
-    final total = subtotal + deliveryFee;
+    final total = subtotal + deliveryFee + _serviceFee;
 
     return Column(
       children: [
@@ -493,6 +498,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           _buildSummaryLine(colors, 'Sous-total (${cart.itemCount} article${cart.itemCount > 1 ? 's' : ''})', formatFcfa(subtotal)),
           const SizedBox(height: 6),
           _buildSummaryLine(colors, 'Livraison', formatFcfa(deliveryFee)),
+          const SizedBox(height: 6),
+          _buildSummaryLine(colors, 'Frais de service', formatFcfa(_serviceFee)),
           if (_deliveryNotice != null) ...[
             const SizedBox(height: 6),
             Text(

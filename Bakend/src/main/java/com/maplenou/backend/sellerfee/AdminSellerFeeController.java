@@ -1,5 +1,6 @@
 package com.maplenou.backend.sellerfee;
 
+import com.maplenou.backend.sellerfee.dto.CorrectCategoryRequest;
 import com.maplenou.backend.sellerfee.dto.DecideCategoryChangeRequest;
 import com.maplenou.backend.sellerfee.dto.SellerFeeCategoryChangeResponse;
 import com.maplenou.backend.user.User;
@@ -33,6 +34,17 @@ public class AdminSellerFeeController {
             @PageableDefault(size = 20) Pageable pageable) {
         return sellerFeeService.listCategoryChangeRequests(status, pageable)
                 .map(SellerFeeCategoryChangeResponse::from);
+    }
+
+    /** POST /api/admin/seller-fees/category-corrections — l'administrateur corrige la catégorie d'un vendeur. */
+    @PostMapping("/api/admin/seller-fees/category-corrections")
+    @PreAuthorize("hasAuthority('CATEGORY_CHANGES_WRITE')")
+    public SellerFeeCategoryChangeResponse correct(
+            @Valid @RequestBody CorrectCategoryRequest request,
+            @AuthenticationPrincipal User actor,
+            HttpServletRequest httpRequest) {
+        return SellerFeeCategoryChangeResponse.from(sellerFeeService.correctCategory(
+                request.sellerProfileId(), request.category(), request.notes(), actor, httpRequest.getRemoteAddr()));
     }
 
     /** PATCH /api/admin/seller-fees/category-changes/{id}/decide — approuver/rejeter. */

@@ -306,6 +306,39 @@ public class SellerFeeService {
     }
 
     /**
+     * Correction de la catégorie d'un vendeur par l'administrateur (mise à jour des frais V2 : au lancement, le vendeur
+     * contacte le support). Même règle que les demandes : effective au 1er du mois suivant, jamais rétroactive. Une ligne
+     * APPROVED est créée dans la table des changements : c'est l'historique (qui, quand, pourquoi).
+     */
+    @Transactional
+    public SellerFeeCategoryChangeRequest correctCategory(
+            UUID sellerProfileId, SellerFeeCategory category, String notes, User admin, String ip) {
+        SellerProfile profile = sellerProfileRepository.findById(sellerProfileId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Vendeur introuvable"));
+        resolveActiveCategory(profile); // applique d'abord un éventuel changement déjà dû
+        if (categoryChangeRequestRepository.existsBySellerProfileIdAndStatus(profile.getId(), SellerFeeCategoryChangeStatus.PENDING)) {
+            throw new ApiException(HttpStatus.CONFLICT, "Une demande de changement est en attente : traitez-la d'abord");
+        }
+        if (profile.getFeeCategory() == category) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Cette catégorie est déjà active sur ce compte");
+        }
+        SellerFeeCategoryChangeRequest change = categoryChangeRequestRepository.save(SellerFeeCategoryChangeRequest.builder()
+                .sellerProfile(profile)
+                .requestedCategory(category)
+                .status(SellerFeeCategoryChangeStatus.APPROVED)
+                .effectiveFrom(LocalDate.now(ZoneOffset.UTC).withDayOfMonth(1).plusMonths(1))
+                .decidedBy(admin)
+                .decidedAt(Instant.now())
+                .adminNotes(notes.trim())
+                .build());
+        auditService.log(admin.getId(), AuditAction.SELLER_FEE_CATEGORY_CHANGE_APPROVED,
+                "SELLER_FEE_CATEGORY_CHANGE", change.getId(),
+                "Correction par l'administrateur | Boutique : " + profile.getShopName() + " | " + profile.getFeeCategory()
+                        + " -> " + category + " au " + change.getEffectiveFrom() + " | " + notes.trim(), ip);
+        return change;
+    }
+
+    /**
      * Applique chaque jour (00:05 UTC) les changements de catégorie approuvés dont la date d'effet
      * est arrivée. Indispensable depuis la commission intégrée au prix : la catégorie détermine
      * le prix affiché à tous les acheteurs, elle doit donc basculer au 1er du mois même si le

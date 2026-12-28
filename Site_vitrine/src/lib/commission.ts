@@ -3,8 +3,9 @@
  * "Maplenou - Exigences des nouveaux frais vendeurs et commissions acheteurs", in force since 5 November 2026;
  * replaces the former 25 % / 22.5 % taken from the seller):
  * - the seller sets a base price; the buyer sees and pays base price + commission (never an extra at payment);
- * - commission rate by seller category, on the base price, delivery excluded: Standard 5 %, High price 3 %;
- *   rounded to the whole FCFA per unit (half up);
+ * - a single commission rate of 5 % for every seller category (fees update V2, 26 December 2026), on the base price,
+ *   delivery excluded; rounded to the whole FCFA per unit (half up). The category only sets the monthly fee;
+ * - the buyer also pays a service fee of 150 FCFA per order (once per payment), which goes entirely to Maplenou;
  * - the seller receives the base price (the commission is not taken from the payout);
  * - monthly seller fee: 500 FCFA (Standard) / 2 000 FCFA (High price), from the 4th delivered sale, only for a month
  *   with at least one delivered sale, deducted from the payout.
@@ -18,8 +19,13 @@ export const HIGH_PRICE_THRESHOLD = 10_000;
 export const FREE_DELIVERED_SALES = 3;
 export const MONTHLY_FEE: Record<FeeCategory, number> = { standard: 500, high: 2000 };
 
-export function commissionRate(category: FeeCategory): number {
-  return category === "high" ? 0.03 : 0.05;
+/** Same rate for every category since the fees update V2. */
+export const COMMISSION_RATE = 0.05;
+/** Service fee paid by the buyer, once per order (FCFA). */
+export const SERVICE_FEE = 150;
+
+export function commissionRate(_category: FeeCategory): number {
+  return COMMISSION_RATE;
 }
 
 /** Commission included in the displayed price of ONE unit (whole FCFA). */

@@ -180,3 +180,17 @@ virement). Un rejet rend l'argent disponible au partenaire. Les frais de 3 % ne 
 - **Partenaires revendeurs** : commission calculée sur le prix de base au taux de la catégorie du vendeur ; part du partenaire
   de 25 % ; les promotions ne la réduisent pas ; produits éligibles dès 2 500 FCFA de prix de base.
 - **Documents légaux** : consultables dans l'application ; l'âge minimum est de 18 ans (date de naissance à l'inscription).
+
+## Mise à jour des frais V2 (26/12/2026, lancement de janvier 2027)
+
+- **Commission unique de 5 %** pour tous les produits (le prix affiché = prix de base + 5 %, arrondi). Le vendeur reçoit
+  toujours son prix de base. Les catégories 1 et 2 ne fixent plus que les frais mensuels (500 / 2 000 FCFA).
+- **Frais de service de 150 FCFA par commande**, une seule fois par paiement, payés par l'acheteur et entièrement pour
+  Maplenou. Ils apparaissent dans le panier, au paiement et dans le détail de la commande. Ils sont remboursés quand toute
+  la commande est annulée (avant acceptation, refus du vendeur, produit indisponible) et jamais pour un retour ou une
+  réclamation.
+- **Back-office** : page « Commission et frais » (Super Admin) pour modifier le taux et les frais de service, avec motif et
+  historique ; le changement ne touche que les nouvelles commandes. Page « Revenus plateforme » : nouvelle source
+  « Frais de service ». Page « Vendeurs » : bouton « Corriger la catégorie » (effet au 1er du mois suivant).
+- **Mis de côté au lancement** : programme partenaire revendeur (menu masqué) et demande de changement de catégorie par le
+  vendeur (il contacte le support).

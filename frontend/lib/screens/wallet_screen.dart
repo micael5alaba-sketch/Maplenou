@@ -1,3 +1,4 @@
+import '../config/feature_flags.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -417,13 +418,22 @@ class _WalletScreenState extends State<WalletScreen> {
                       ],
                     ),
                   ),
-                  TextButton(
-                    onPressed: fee.pendingCategoryChangeRequested != null ? null : () => _requestCategoryChange(fee.category),
-                    child: Text(
-                      fee.pendingCategoryChangeRequested != null ? 'Demande en attente' : 'Changer',
-                      style: const TextStyle(fontSize: 12),
+                  if (FeatureFlags.sellerCategoryChangeRequest)
+                    TextButton(
+                      onPressed: fee.pendingCategoryChangeRequested != null ? null : () => _requestCategoryChange(fee.category),
+                      child: Text(
+                        fee.pendingCategoryChangeRequested != null ? 'Demande en attente' : 'Changer',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    )
+                  else
+                    Flexible(
+                      child: Text(
+                        'Pour changer de catégorie, contactez le support.',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(fontSize: 11, color: colors.textMuted),
+                      ),
                     ),
-                  ),
                 ],
               ),
               if (fee.unpaidFeesTotal > 0) ...[

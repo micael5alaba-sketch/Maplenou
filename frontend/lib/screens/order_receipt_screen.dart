@@ -69,7 +69,7 @@ class _OrderReceiptScreenState extends State<OrderReceiptScreen> {
 
   Future<Uint8List> _buildReceiptPdf(OrderModel order) async {
     final doc = pw.Document();
-    final subtotal = order.totalAmount + order.discountAmount;
+    final subtotal = order.totalAmount + order.discountAmount - order.serviceFee;
 
     doc.addPage(
       pw.Page(
@@ -123,6 +123,7 @@ class _OrderReceiptScreenState extends State<OrderReceiptScreen> {
               pw.Divider(),
               _totalRow('Sous-total', formatFcfa(subtotal)),
               if (order.discountAmount > 0) _totalRow('Remise', '- ${formatFcfa(order.discountAmount)}'),
+              if (order.serviceFee > 0) _totalRow('Frais de service', formatFcfa(order.serviceFee)),
               pw.SizedBox(height: 4),
               _totalRow('Total payé', formatFcfa(order.totalAmount), bold: true),
             ],
@@ -217,7 +218,7 @@ class _OrderReceiptScreenState extends State<OrderReceiptScreen> {
   }
 
   Widget _buildContent(AppColorScheme colors, OrderModel order) {
-    final subtotal = order.totalAmount + order.discountAmount;
+    final subtotal = order.totalAmount + order.discountAmount - order.serviceFee;
     final canTrack = order.status == 'CREATED' || order.status == 'PAID';
 
     return ListView(
@@ -266,6 +267,7 @@ class _OrderReceiptScreenState extends State<OrderReceiptScreen> {
         _buildCard(colors, [
           _buildAmountRow(colors, 'Sous-total', formatFcfa(subtotal)),
           if (order.discountAmount > 0) _buildAmountRow(colors, 'Remise', '- ${formatFcfa(order.discountAmount)}'),
+          if (order.serviceFee > 0) _buildAmountRow(colors, 'Frais de service', formatFcfa(order.serviceFee)),
           const Divider(height: 20),
           _buildAmountRow(colors, 'Total payé', formatFcfa(order.totalAmount), emphasize: true),
         ]),

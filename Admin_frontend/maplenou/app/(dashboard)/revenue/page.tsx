@@ -20,6 +20,7 @@ const SOURCES: { value: RevenueSource; label: string; reference: string; detail:
   { value: "COMMISSION", label: "Commissions", reference: "Commande", detail: "Boutique" },
   { value: "DELIVERY_SHARE", label: "Part livraison", reference: "Commande", detail: "Livreur" },
   { value: "SELLER_FEE", label: "Frais mensuels vendeurs", reference: "Mois facturé", detail: "Boutique" },
+  { value: "SERVICE_FEE", label: "Frais de service", reference: "Commande", detail: "Acheteur" },
 ];
 
 function isoDay(d: Date): string {
@@ -123,6 +124,10 @@ export default function RevenuePage() {
               <p className="mt-1 text-2xl font-bold text-foreground">{formatFcfa(summary.sellerFees)}</p>
             </Card>
             <Card>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Frais de service</p>
+              <p className="mt-1 text-2xl font-bold text-foreground">{formatFcfa(summary.serviceFees ?? 0)}</p>
+            </Card>
+            <Card>
               <p className="text-xs font-semibold uppercase tracking-wide text-muted">Parts partenaires (déduites)</p>
               <p className="mt-1 text-2xl font-bold text-foreground">{formatFcfa(summary.partnerShares ?? 0)}</p>
             </Card>
@@ -131,7 +136,7 @@ export default function RevenuePage() {
           <Card className="mb-6">
             <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Revenus par jour</p>
             <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={summary.daily.map((d) => ({ jour: d.date.slice(5), Commissions: d.commissions, Livraison: d.deliveryShare, "Frais vendeurs": d.sellerFees }))}>
+              <BarChart data={summary.daily.map((d) => ({ jour: d.date.slice(5), Commissions: d.commissions, Livraison: d.deliveryShare, "Frais vendeurs": d.sellerFees, "Frais de service": d.serviceFees ?? 0 }))}>
                 <XAxis dataKey="jour" fontSize={11} />
                 <YAxis fontSize={11} tickFormatter={(v) => `${v / 1000}k`} />
                 <Tooltip formatter={(v) => formatFcfa(typeof v === "number" ? v : Number(v))} />
@@ -139,6 +144,7 @@ export default function RevenuePage() {
                 <Bar dataKey="Commissions" stackId="r" fill="var(--color-primary)" />
                 <Bar dataKey="Livraison" stackId="r" fill="var(--color-accent)" />
                 <Bar dataKey="Frais vendeurs" stackId="r" fill="var(--color-sage)" />
+                <Bar dataKey="Frais de service" stackId="r" fill="var(--color-primary-dark, #2c4e2c)" />
               </BarChart>
             </ResponsiveContainer>
           </Card>

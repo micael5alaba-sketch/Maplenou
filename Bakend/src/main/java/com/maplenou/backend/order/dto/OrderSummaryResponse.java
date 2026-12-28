@@ -12,6 +12,7 @@ public record OrderSummaryResponse(
         String orderNumber,
         OrderStatus status,
         BigDecimal totalAmount,
+        BigDecimal serviceFee,
         String paymentReference,
         int subOrderCount,
         Instant createdAt
@@ -22,6 +23,7 @@ public record OrderSummaryResponse(
                 order.getOrderNumber(),
                 order.getStatus(),
                 order.getTotalAmount(),
+                order.getServiceFee(),
                 order.getPaymentReference(),
                 order.getSubOrders().size(),
                 order.getCreatedAt()

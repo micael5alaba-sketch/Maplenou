@@ -46,6 +46,7 @@ export default async function SellPage() {
           <div className="stack">
             <h2 id="sell-pricing">{s.pricingTitle}</h2>
             <p className="muted">{s.pricingText}</p>
+            <p><strong>{s.feesSummary}</strong></p>
             <ul className="check">
               <li>{s.tierLow}</li>
               <li>{s.tierHigh}</li>

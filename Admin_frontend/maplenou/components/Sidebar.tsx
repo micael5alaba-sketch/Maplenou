@@ -53,6 +53,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: "Argent",
     items: [
       { href: "/revenue", label: "Revenus plateforme" },
+      { href: "/fee-settings", label: "Commission et frais" },
       { href: "/refunds", label: "Remboursements acheteurs" },
       { href: "/product-reports", label: "Annonces signalées" },
       { href: "/payouts", label: "Retraits vendeurs" },

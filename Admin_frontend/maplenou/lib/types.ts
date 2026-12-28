@@ -92,7 +92,16 @@ export interface RoleDashboardResponse {
   } | null;
 }
 
-export type RevenueSource = "COMMISSION" | "DELIVERY_SHARE" | "SELLER_FEE";
+export type RevenueSource = "COMMISSION" | "DELIVERY_SHARE" | "SELLER_FEE" | "SERVICE_FEE";
+
+/** Commission unique et frais de service (version en vigueur ou ancienne version de l'historique). */
+export interface FeeSettingsResponse {
+  version: number;
+  commissionRate: number;
+  serviceFee: number;
+  changeReason: string;
+  createdAt: string;
+}
 
 /** Revenus de la plateforme sur une période, par source et par jour. */
 export interface RevenueSummary {
@@ -101,9 +110,10 @@ export interface RevenueSummary {
   commissions: number;
   deliveryShare: number;
   sellerFees: number;
+  serviceFees: number;
   total: number;
   partnerShares?: number;
-  daily: { date: string; commissions: number; deliveryShare: number; sellerFees: number }[];
+  daily: { date: string; commissions: number; deliveryShare: number; sellerFees: number; serviceFees: number }[];
 }
 
 export interface RevenueEntry {

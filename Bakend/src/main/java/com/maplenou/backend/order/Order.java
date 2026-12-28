@@ -50,6 +50,19 @@ public class Order {
     @Column(name = "fedapay_transaction_id")
     private Long fedapayTransactionId;
 
+    /**
+     * Frais de service (150 FCFA par défaut, une seule fois par paiement), inclus dans {@link #totalAmount}. Figé à la
+     * création : un changement de paramètre ne touche que les nouvelles commandes. Revient entièrement à Maplenou.
+     */
+    @Column(name = "service_fee", nullable = false, precision = 12, scale = 2)
+    @Builder.Default
+    private BigDecimal serviceFee = BigDecimal.ZERO;
+
+    /** Vrai une fois les frais de service remboursés (annulation de toute la commande). */
+    @Column(name = "service_fee_refunded", nullable = false)
+    @Builder.Default
+    private boolean serviceFeeRefunded = false;
+
     /** Code promo appliqué (null si aucun). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "promo_code_id")

@@ -45,6 +45,7 @@ public class OrderService {
     private final PromoCodeService promoCodeService;
     private final FedaPayCheckoutService fedaPayCheckoutService;
     private final DeliveryPricingService deliveryPricingService;
+    private final com.maplenou.backend.fees.FeeSettingsService feeSettingsService;
     private final com.maplenou.backend.reseller.ResellerAttributionService resellerAttributionService;
     private final OrderCancellationService cancellationService;
 
@@ -250,6 +251,12 @@ public class OrderService {
             subOrders.add(so);
         }
 
+        // Frais de service (mise à jour des frais V2) : une seule fois par paiement, quel que soit le nombre d'articles
+        // ou de boutiques. Ajoutés APRÈS la réduction promo (jamais réduits par elle), au profit de Maplenou seul.
+        BigDecimal serviceFee = feeSettingsService.currentServiceFee();
+        BigDecimal productsAndDelivery = totalAmount;
+        totalAmount = totalAmount.add(serviceFee);
+
         // 6. Créer la commande parent
         String orderNumber = "CMD-" + String.format("%06d", orderRepository.nextOrderNumberSequenceValue());
         Order order = Order.builder()
@@ -257,6 +264,7 @@ public class OrderService {
                 .orderNumber(orderNumber)
                 .deliveryAddress(snapshot)
                 .totalAmount(totalAmount)
+                .serviceFee(serviceFee)
                 .status(OrderStatus.CREATED)
                 .subOrders(new ArrayList<>(subOrders))
                 .build();
@@ -271,10 +279,10 @@ public class OrderService {
                     buyer,
                     request.promoCode(),
                     request.promoShopId(),
-                    totalAmount,
+                    productsAndDelivery,
                     saved);
             saved.setDiscountAmount(discount);
-            saved.setTotalAmount(totalAmount.subtract(discount).max(BigDecimal.ZERO));
+            saved.setTotalAmount(productsAndDelivery.subtract(discount).max(BigDecimal.ZERO).add(serviceFee));
             orderRepository.save(saved);
         }
 

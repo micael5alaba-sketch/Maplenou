@@ -51,10 +51,7 @@ Maplenou peut refuser, modifier la visibilité, suspendre ou supprimer une annon
 ## 6. Prix et commissions Maplenou
 Le vendeur définit le prix de base de son produit.
 Maplenou applique une commission intégrée au prix présenté à l'acheteur.
-La commission est calculée sur le prix de base du produit selon les règles suivantes :
-| Prix de base du produit | Commission |
-| 10 000 FCFA ou moins | 5 % |
-| Plus de 10 000 FCFA | 3 % |
+La commission est unique : elle est de cinq pour cent (5 %) du prix de base du produit, quelle que soit la catégorie du vendeur et le prix du produit. Ce taux peut être modifié par Maplenou, avec information préalable ; il ne s'applique alors qu'aux nouvelles commandes.
 La commission est intégrée au prix de vente présenté à l'acheteur. Elle n'est pas ajoutée une seconde fois au moment du paiement et n'est pas prélevée sur le portefeuille vendeur.
 Exemple :
 Un produit dont le prix de base est de 10 000 FCFA est présenté à l'acheteur à 10 500 FCFA, commission comprise, hors frais de livraison éventuels.
@@ -290,9 +287,8 @@ Le vendeur reconnaît que l'acceptation électronique du présent contrat lui pe
 
 # ANNEXE A — RÉCAPITULATIF FINANCIER VENDEUR
 ### Commissions intégrées au prix acheteur
-- Produit dont le prix de base est inférieur ou égal à 10 000 FCFA : commission de 5 %.
-- Produit dont le prix de base est supérieur à 10 000 FCFA : commission de 3 %.
-La commission est intégrée au prix présenté à l'acheteur.
+- Tous les produits, quel que soit le prix de base : commission de 5 %.
+La commission est intégrée au prix présenté à l'acheteur. L'acheteur paie en outre des frais de service de 150 FCFA par commande, qui reviennent entièrement à Maplenou et n'entrent pas dans le solde du vendeur.
 ### Frais mensuels du vendeur
 - Trois premières ventes éligibles : exonération.
 - À partir de la quatrième vente éligible du mois : activation des frais mensuels.

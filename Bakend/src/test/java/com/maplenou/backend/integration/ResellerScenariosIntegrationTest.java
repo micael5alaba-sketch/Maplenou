@@ -153,6 +153,7 @@ class ResellerScenariosIntegrationTest extends AbstractIntegrationTest {
     @Order(1)
     void setup() throws Exception {
         superToken = login("+22890000000", "Micael2005@");
+        openResellerProgram(superToken);
         support = createStaffWithMfa(superToken, "SUPPORT_AGENT", false);
         buyerToken = post("/api/auth/register", new RegisterRequest("Sc Buyer", phone("830"), "Passw0rd!", null), null, 201).get("accessToken").asText();
         JsonNode a = post("/api/auth/register", new RegisterRequest("Sc PartnerA", phone("831"), "Passw0rd!", null), null, 201);

@@ -60,6 +60,7 @@ public enum AuditAction {
     RESELLER_SUSPENDED,
     RESELLER_REACTIVATED,
     RESELLER_SETTINGS_CHANGED,
+    FEE_SETTINGS_CHANGED,
     RESELLER_PRODUCT_EXCLUSION_CHANGED,
     RESELLER_WALLET_ADJUSTED,
     // Actions demandées par le Service client depuis un ticket (supportbridge, DEC-CS11-07)

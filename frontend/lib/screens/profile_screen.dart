@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/feature_flags.dart';
 import '../models/user_profile_model.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
@@ -463,12 +464,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             subtitle: 'Retrouvez votre espace boutique',
             onTap: _switchToSeller,
           ),
-        ProfileMenuRow(
-          icon: Icons.share_outlined,
-          title: 'Programme partenaire',
-          subtitle: 'Gagnez en recommandant des produits',
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ResellerScreen())),
-        ),
+        if (FeatureFlags.resellerProgram)
+          ProfileMenuRow(
+            icon: Icons.share_outlined,
+            title: 'Programme partenaire',
+            subtitle: 'Gagnez en recommandant des produits',
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ResellerScreen())),
+          ),
         ProfileMenuRow(
           icon: Icons.person_outline_rounded,
           title: 'Informations personnelles',

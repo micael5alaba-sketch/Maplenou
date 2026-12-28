@@ -44,7 +44,7 @@ La photographie est prise de manière à montrer le produit remis et, dans la me
 ### 5.1 Informations sur les produits
 Les descriptions, photographies, caractéristiques et autres informations relatives aux produits sont fournies par les vendeurs, qui en sont responsables, ainsi que de la conformité des produits. Maplenou ne garantit pas l'exactitude des informations fournies par les vendeurs. Maplenou peut toutefois retirer ou faire corriger toute annonce trompeuse, inexacte ou contraire à ses règles.
 ### 5.2 Prix
-Les prix sont indiqués en francs CFA (FCFA). Le prix affiché pour un produit correspond au prix total à payer par l'acheteur pour ce produit. Les frais de livraison sont indiqués séparément avant la confirmation de la commande, conformément à l'article 4.1. Aucun autre frais n'est ajouté lors du paiement.
+Les prix sont indiqués en francs CFA (FCFA). Le prix affiché pour un produit correspond au prix total à payer par l'acheteur pour ce produit. Les frais de livraison et les frais de service de 150 FCFA par commande sont indiqués séparément avant la confirmation de la commande, conformément à l'article 4.1. Aucun autre frais n'est ajouté lors du paiement.
 ### 5.3 Prix applicable
 Le prix applicable est celui affiché au moment de la validation de la commande. Toute modification ultérieure du prix est sans effet sur les commandes déjà passées.
 ### 5.4 Erreur manifeste de prix
@@ -59,7 +59,7 @@ Si le paiement échoue ou n'est pas finalisé, la commande n'est pas transmise a
 ### 6.3 Encaissement pour le compte du vendeur
 Maplenou encaisse le paiement de l'acheteur pour le compte du vendeur. Le montant revenant au vendeur lui est versé après la validation de la livraison, conformément à l'article 4.8.
 ### 6.4 Frais
-Aucun frais autre que le prix des produits et les frais de livraison n'est facturé par Maplenou. Les frais éventuellement facturés par l'opérateur de paiement ou de mobile money de l'acheteur relèvent de la relation entre l'acheteur et cet opérateur.
+Aucun frais autre que le prix des produits, les frais de livraison et les frais de service n'est facturé par Maplenou. Les frais de service sont de 150 FCFA par commande (une seule fois par paiement, quel que soit le nombre d'articles ou de vendeurs) ; ils sont affichés avant la confirmation. Ils sont remboursés en cas d'annulation avant l'acceptation du vendeur, de refus du vendeur, de produit indisponible ou d'échec de livraison causé par le vendeur, l'agent ou Maplenou lorsque l'acheteur choisit le remboursement ; ils ne sont pas remboursés en cas d'échec de livraison causé par l'acheteur, ni en cas de retour ou de réclamation accepté après la livraison (seul le prix du produit est alors remboursé). Les frais éventuellement facturés par l'opérateur de paiement ou de mobile money de l'acheteur relèvent de la relation entre l'acheteur et cet opérateur.
 ### 6.5 Remboursements
 Lorsqu'un remboursement est dû, il est effectué dans un délai de sept (7) jours à compter de sa validation par Maplenou. Il est effectué par le même moyen de paiement que celui utilisé lors de la commande ou sur le numéro de mobile money utilisé, lorsque cela est possible. Le montant du remboursement est déterminé conformément aux présentes conditions et à la Politique de retour et de remboursement.
 ## Article 7 – Réclamations et retours

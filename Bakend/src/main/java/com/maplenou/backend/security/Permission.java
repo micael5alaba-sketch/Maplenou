@@ -32,6 +32,9 @@ public enum Permission {
     /** Registre des revenus de la plateforme (Super Admin et Auditeur uniquement). */
     REVENUE_READ,
 
+    /** Taux de commission et frais de service : lecture (Super Admin, Auditeur) ; modification : Super Admin. */
+    FEE_SETTINGS_READ, FEE_SETTINGS_WRITE,
+
     PAYOUTS_READ,
     /** Recevoir, verifier, renvoyer pour correction et soumettre un retrait (jamais l'approuver). */
     PAYOUTS_PREPARE,

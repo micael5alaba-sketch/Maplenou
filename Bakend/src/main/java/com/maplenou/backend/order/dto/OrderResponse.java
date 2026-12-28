@@ -14,6 +14,8 @@ public record OrderResponse(
         OrderStatus status,
         BigDecimal totalAmount,
         BigDecimal discountAmount,
+        /** Frais de service (une fois par paiement), déjà inclus dans totalAmount. */
+        BigDecimal serviceFee,
         String paymentReference,
         DeliveryAddressDto deliveryAddress,
         List<SubOrderSummary> subOrders,
@@ -44,6 +46,7 @@ public record OrderResponse(
                 order.getStatus(),
                 order.getTotalAmount(),
                 order.getDiscountAmount(),
+                order.getServiceFee(),
                 order.getPaymentReference(),
                 addrDto,
                 order.getSubOrders().stream().map(SubOrderSummary::from).toList(),

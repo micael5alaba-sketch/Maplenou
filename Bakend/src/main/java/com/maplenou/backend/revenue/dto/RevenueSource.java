@@ -6,5 +6,7 @@ public enum RevenueSource {
     /** Part de la plateforme (25 %) sur les frais de livraison d'une livraison terminée. */
     DELIVERY_SHARE,
     /** Frais mensuel vendeur effectivement déduit d'un reversement. */
-    SELLER_FEE
+    SELLER_FEE,
+    /** Frais de service de 150 FCFA payés par l'acheteur (une fois par commande payée, hors commandes remboursées). */
+    SERVICE_FEE
 }

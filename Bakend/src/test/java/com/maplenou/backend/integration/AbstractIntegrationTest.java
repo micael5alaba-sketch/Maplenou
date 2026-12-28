@@ -54,6 +54,19 @@ public abstract class AbstractIntegrationTest {
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
     private final HttpClient httpClient = HttpClient.newHttpClient();
 
+    /**
+     * Le programme partenaire est masqué au lancement (migration V65) : les tests qui l'exercent l'ouvrent d'abord
+     * (nouvelle version des paramètres, comme le ferait le Super Admin).
+     */
+    protected void openResellerProgram(String superToken) throws Exception {
+        put("/api/admin/resellers/settings", java.util.Map.ofEntries(
+                java.util.Map.entry("shareRate", 0.25), java.util.Map.entry("minUnitPrice", 2500), java.util.Map.entry("tierThreshold", 10000),
+                java.util.Map.entry("rateLow", 0.05), java.util.Map.entry("rateHigh", 0.03), java.util.Map.entry("attributionDays", 30),
+                java.util.Map.entry("minWithdrawal", 3000), java.util.Map.entry("withdrawalFeeRate", 0.03),
+                java.util.Map.entry("programActive", true), java.util.Map.entry("reason", "Ouverture du programme pour les tests")),
+                superToken, 200);
+    }
+
     protected String login(String phone, String password) throws Exception {
         JsonNode body = post("/api/auth/login", new LoginRequest(phone, password), null, 200);
         return body.get("accessToken").asText();

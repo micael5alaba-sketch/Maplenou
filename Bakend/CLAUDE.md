@@ -102,8 +102,23 @@ gardent leurs anciens montants, jamais réécrits).
 - Le vendeur définit un **prix de base** ; l'acheteur voit et paie **prix de base + commission**,
   jamais un supplément ajouté au paiement. Le vendeur reçoit son prix de base (net = somme des
   prix de base) : la commission n'est pas prélevée sur son solde.
-- Taux selon la catégorie tarifaire du vendeur (`SellerFeeCategory`, appliqué à tous ses produits) :
-  **Standard 5 %** / **Prix élevés 3 %**. Calculée sur le prix de base, hors livraison.
+- **Mise à jour des frais V2 (26/12/2026, lancement de janvier 2027) : commission UNIQUE de 5 % pour tous les
+  produits** (plus de 3 % pour la catégorie 2). Les catégories (`SellerFeeCategory`) ne servent plus qu'aux frais
+  mensuels (500 / 2 000 FCFA). Taux et frais de service sont modifiables par le Super Admin
+  (`fees/FeeSettingsService`, table versionnée `fee_settings`, page « Commission et frais » du back-office) : une
+  modification ne s'applique qu'aux nouvelles commandes. Calculée sur le prix de base, hors livraison.
+- **Frais de service : 150 FCFA par commande (une seule fois par paiement)**, payés par l'acheteur, entièrement pour
+  Maplenou (jamais dans le solde du vendeur, de l'agent ni de la commission partenaire). `Order.serviceFee` est inclus
+  dans `totalAmount` (= ce qui est envoyé à FedaPay) et ajouté APRÈS la réduction promo. Affichés dans le panier, au
+  paiement (`GET /api/fees`) et dans le détail/reçu de la commande. Remboursés avec l'annulation de TOUTE la commande
+  (avant acceptation, refus vendeur, produit indisponible, annulation admin : `RefundService.serviceFeeRefundedWith`,
+  `Order.serviceFeeRefunded`), jamais pour un retour/une réclamation. Revenu : `RevenueSource.SERVICE_FEE`.
+  Non automatisé : le remboursement des frais de service après un échec de livraison causé par le vendeur/l'agent/Maplenou
+  (aucun flux de remboursement n'existe encore pour les échecs de livraison : traité à la main par le Super Admin).
+- Programme partenaire revendeur : mis de côté au lancement (V65 désactive `program_active`, menu masqué dans l'app via
+  `FeatureFlags.resellerProgram`) ; demande de changement de catégorie par le vendeur : masquée (`FeatureFlags`), la
+  correction se fait par l'administrateur (`POST /api/admin/seller-fees/category-corrections`, effective au 1er du mois
+  suivant, historique dans `seller_fee_category_change_requests`).
 - Arrondi au FCFA entier **par unité** (`CommissionService.commissionPerUnit`) pour que prix
   affiché, total de ligne et commission restent cohérents. Logique isolée dans `CommissionService`
   (méthodes statiques, utilisées aussi par les DTO).

@@ -248,7 +248,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <div className="receipt-line"><span>{h.receiptItem1}</span><span>{fcfa(6500, locale)}</span></div>
               <div className="receipt-line"><span>{h.receiptItem2}</span><span>{fcfa(9000, locale)}</span></div>
               <div className="receipt-line"><span>{h.receiptDelivery}</span><span>{fcfa(1000, locale)}</span></div>
-              <div className="receipt-line receipt-total"><span>{h.receiptTotal}</span><span>{fcfa(16500, locale)}</span></div>
+              <div className="receipt-line"><span>{h.receiptServiceFee}</span><span>{fcfa(150, locale)}</span></div>
+              <div className="receipt-line receipt-total"><span>{h.receiptTotal}</span><span>{fcfa(16650, locale)}</span></div>
               <span className="receipt-paid">{h.receiptPaid}</span>
             </div>
           </div>
