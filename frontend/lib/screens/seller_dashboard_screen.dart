@@ -12,6 +12,7 @@ import '../widgets/orders_card.dart';
 import '../widgets/revenue_card.dart';
 import '../widgets/sales_chart_widget.dart';
 import '../widgets/seller_bottom_navigation.dart';
+import '../widgets/shop_location_banner.dart';
 import 'add_product_screen.dart';
 import 'notifications_screen.dart';
 import 'orders_management_screen.dart';
@@ -149,6 +150,7 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildGreeting(dashboard),
+          const ShopLocationBanner(),
           const SizedBox(height: 24),
           RevenueCard(
             weeklyRevenue: dashboard.weeklyRevenue,

@@ -47,6 +47,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   // bloquer l'affichage du checkout.
   static const num _fallbackDeliveryFee = 1500;
 
+  /// Explication affichée sous la ligne « Livraison » quand le prix n'est pas un calcul exact au kilomètre
+  /// (position GPS manquante, adresse hors zone, serveur indisponible).
+  String? _deliveryNotice;
+
+  /// Adresse refusée par le serveur (hors zone de livraison) : on ne peut pas commander tant qu'elle est choisie.
+  bool _deliveryBlocked = false;
+
   PaymentMethodType _selectedMethod = PaymentMethodType.tMoney;
   PaymentCountry _selectedCountry = PaymentCountry.togo;
   bool _isSubmitting = false;
@@ -81,6 +88,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (shopIds.isEmpty) return 0;
 
     num total = 0;
+    _deliveryNotice = null;
+    _deliveryBlocked = false;
     try {
       final quotes = await Future.wait(shopIds.map((shopId) => _deliveryPricingService.getQuote(
             shopId: shopId,
@@ -88,10 +97,32 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             longitude: _selectedAddress?.longitude,
           )));
       total = quotes.fold<num>(0, (sum, q) => sum + q.fee);
+      // Le serveur applique un tarif forfaitaire quand il ne connaît pas la distance : on le dit, au lieu
+      // de laisser croire à un prix calculé.
+      if (quotes.any((q) => q.distanceKm == null)) {
+        _deliveryNotice = _selectedAddress?.latitude == null
+            ? "Cette adresse n'a pas de position GPS : tarif forfaitaire. Ajoutez la position à votre adresse "
+                'pour un prix calculé selon la distance.'
+            : "La position de la boutique n'est pas renseignée : tarif forfaitaire. Le prix exact sera appliqué "
+                "dès qu'elle l'aura indiquée.";
+      }
+    } on ApiException catch (e) {
+      if (e.statusCode == 400) {
+        // Adresse hors zone de livraison : même refus qu'à la commande, on l'explique tout de suite.
+        _deliveryBlocked = true;
+        _deliveryNotice = e.message;
+        total = 0;
+      } else {
+        total = _fallbackDeliveryFee * shopIds.length;
+        _deliveryNotice = 'Prix de livraison provisoire (le serveur met du temps à répondre) : le montant exact '
+            'sera confirmé à la commande.';
+      }
     } catch (_) {
       // Service de devis injoignable : repli plutôt que de bloquer le checkout —
       // le montant réel reste de toute façon calculé côté backend à la commande.
       total = _fallbackDeliveryFee * shopIds.length;
+      _deliveryNotice = 'Prix de livraison provisoire (le serveur met du temps à répondre) : le montant exact '
+          'sera confirmé à la commande.';
     }
     return total;
   }
@@ -170,6 +201,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final address = _selectedAddress;
     if (address == null) {
       _showMessage('Ajoute une adresse de livraison avant de commander.');
+      return;
+    }
+    if (_deliveryBlocked) {
+      _showMessage(_deliveryNotice ?? 'Cette adresse est hors de la zone de livraison.');
       return;
     }
 
@@ -458,6 +493,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           _buildSummaryLine(colors, 'Sous-total (${cart.itemCount} article${cart.itemCount > 1 ? 's' : ''})', formatFcfa(subtotal)),
           const SizedBox(height: 6),
           _buildSummaryLine(colors, 'Livraison', formatFcfa(deliveryFee)),
+          if (_deliveryNotice != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              _deliveryNotice!,
+              style: TextStyle(fontSize: 12, height: 1.35, color: _deliveryBlocked ? colors.error : colors.textMuted),
+            ),
+          ],
           const Divider(height: 20),
           _buildSummaryLine(colors, 'Total à payer', formatFcfa(total), emphasize: true),
           const SizedBox(height: 12),
