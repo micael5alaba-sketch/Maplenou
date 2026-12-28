@@ -51,6 +51,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   final _authService = AuthService();
@@ -68,6 +69,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void dispose() {
     _fullNameController.dispose();
     _phoneController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -96,6 +98,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final user = await _authService.register(
         fullName: _fullNameController.text.trim(),
         phoneNumber: _selectedCountry.dialCode + _phoneController.text.trim(),
+        email: _emailController.text.trim(),
         password: _passwordController.text,
         accountType: widget.intendedRole == 'courier' ? 'DELIVERY_AGENT' : null,
         birthDate: _birthDate!,
@@ -244,6 +247,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    decoration: _inputDecoration(context, 'Adresse email (pour récupérer votre mot de passe)', Icons.mail_outline_rounded),
+                    validator: (value) {
+                      final v = value?.trim() ?? '';
+                      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$').hasMatch(v)) {
+                        return 'Saisissez une adresse email valide';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 16),
                   TextFormField(

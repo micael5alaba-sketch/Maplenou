@@ -40,7 +40,13 @@ public class UserService {
             user.setFullName(request.fullName());
         }
         if (request.email() != null && !request.email().isBlank()) {
-            user.setEmail(request.email());
+            String email = request.email().trim();
+            // Une adresse = un compte : c'est elle qui sert à récupérer le mot de passe.
+            if (!email.equalsIgnoreCase(user.getEmail()) && userRepository.existsByEmailIgnoreCase(email)) {
+                throw new com.maplenou.backend.common.exception.ApiException(
+                        org.springframework.http.HttpStatus.CONFLICT, "Cette adresse email est déjà utilisée par un autre compte");
+            }
+            user.setEmail(email);
         }
         if (request.avatarUrl() != null) {
             user.setAvatarUrl(request.avatarUrl().isBlank() ? null : request.avatarUrl());

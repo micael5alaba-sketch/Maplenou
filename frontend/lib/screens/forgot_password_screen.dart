@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
-import '../widgets/phone_number_input.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../theme/app_color_scheme.dart';
@@ -10,8 +9,8 @@ import '../widgets/primary_button.dart';
 import 'reset_password_screen.dart';
 
 /// Étape 1 du flux mot de passe oublié (`POST /api/auth/forgot-password`,
-/// `auth/AuthController.java`) : saisie du numéro de téléphone, envoie un
-/// code à 6 chiffres par email, puis enchaîne sur [ResetPasswordScreen].
+/// `auth/AuthController.java`) : saisie de l'adresse email du compte, envoie un
+/// code à 6 chiffres à cette adresse, puis enchaîne sur [ResetPasswordScreen].
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -21,8 +20,7 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _phoneController = TextEditingController();
-  PhoneCountry _country = phoneCountries.first;
+  final _emailController = TextEditingController();
   final _authService = AuthService();
 
   bool _isSubmitting = false;
@@ -30,7 +28,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   void dispose() {
-    _phoneController.dispose();
+    _emailController.dispose();
     super.dispose();
   }
 
@@ -43,11 +41,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     });
 
     try {
-      final phoneNumber = fullPhoneNumber(_country, _phoneController.text);
-      await _authService.forgotPassword(phoneNumber: phoneNumber);
+      final email = _emailController.text.trim();
+      await _authService.forgotPassword(email: email);
       if (!mounted) return;
       Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => ResetPasswordScreen(phoneNumber: phoneNumber)),
+        MaterialPageRoute(builder: (_) => ResetPasswordScreen(email: email)),
       );
     } on ApiException catch (e) {
       setState(() => _errorMessage = e.message);
@@ -98,12 +96,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  PhoneNumberInput(
-                    controller: _phoneController,
-                    country: _country,
-                    onCountryChanged: (country) {
-                      setState(() => _country = country);
-                      _formKey.currentState?.validate();
+                  TextFormField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    decoration: InputDecoration(
+                      hintText: 'Adresse email de votre compte',
+                      prefixIcon: Icon(Icons.mail_outline_rounded, color: colors.textMuted),
+                      filled: true,
+                      fillColor: colors.inputFill,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                    ),
+                    validator: (value) {
+                      final v = value?.trim() ?? '';
+                      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$').hasMatch(v)) {
+                        return 'Saisissez une adresse email valide';
+                      }
+                      return null;
                     },
                   ),
                   const SizedBox(height: 24),

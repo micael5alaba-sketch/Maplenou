@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/email_prompt.dart';
 import '../widgets/skeleton.dart';
 import '../services/app_download_prompt.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
@@ -57,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadUnreadNotifications();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) AppDownloadPrompt.maybeShow(context);
+      if (mounted) EmailPrompt.maybeAsk(context);
     });
   }
 

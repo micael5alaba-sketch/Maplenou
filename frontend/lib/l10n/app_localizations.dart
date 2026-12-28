@@ -263,7 +263,7 @@ abstract class AppLocalizations {
   /// Forgot password screen subtitle
   ///
   /// In fr, this message translates to:
-  /// **'Entrez votre numéro de téléphone, nous vous enverrons un code par email pour réinitialiser votre mot de passe.'**
+  /// **'Entrez l\'adresse email de votre compte, nous vous enverrons un code pour réinitialiser votre mot de passe.'**
   String get forgotPasswordSubtitle;
 
   /// Forgot password screen: send code button

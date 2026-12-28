@@ -97,6 +97,10 @@ public class AuthService {
         if (findByAnyPhoneForm(request.phoneNumber()).isPresent()) {
             throw new ApiException(HttpStatus.CONFLICT, "Ce numéro de téléphone est déjà utilisé");
         }
+        String email = request.email() == null || request.email().isBlank() ? null : request.email().trim();
+        if (email != null && userRepository.existsByEmailIgnoreCase(email)) {
+            throw new ApiException(HttpStatus.CONFLICT, "Cette adresse email est déjà utilisée par un autre compte");
+        }
         // Âge minimum 18 ans pour tous (acheteurs, vendeurs, partenaires, agents) et acceptation obligatoire
         if (request.birthDate().isAfter(java.time.LocalDate.now().minusYears(MIN_AGE_YEARS))) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Maplenou est réservé aux personnes de 18 ans révolus");
@@ -121,6 +125,7 @@ public class AuthService {
         User user = User.builder()
                 .fullName(request.fullName())
                 .phoneNumber(request.phoneNumber())
+                .email(email)
                 .passwordHash(passwordEncoder.encode(request.password()))
                 .role(role)
                 .birthDate(request.birthDate())
@@ -308,9 +313,15 @@ public class AuthService {
      * déterminer quels numéros de téléphone possèdent un compte Maplenou. Le résultat réel n'est
      * tracé que côté serveur (log structuré), jamais renvoyé au client.
      */
-    public void forgotPassword(String phoneNumber, HttpServletRequest httpRequest) {
+    public void forgotPassword(String phoneNumber, String email, HttpServletRequest httpRequest) {
         String ip = clientIpResolver.resolve(httpRequest);
-        phoneNumber = findByAnyPhoneForm(phoneNumber).map(User::getPhoneNumber).orElse(phoneNumber);
+        boolean byEmail = email != null && !email.isBlank();
+        // Identifiant du compte pour les limites et le stockage du code : le numéro (comme avant) ou, si l'utilisateur a
+        // saisi son adresse email, le numéro du compte qui porte cette adresse (un seul compte doit correspondre).
+        User account = byEmail ? uniqueAccountByEmail(email) : null;
+        phoneNumber = byEmail
+                ? (account != null ? account.getPhoneNumber() : "email:" + email.trim().toLowerCase())
+                : findByAnyPhoneForm(phoneNumber).map(User::getPhoneNumber).orElse(phoneNumber);
 
         if (isOverRequestLimit("forgot_pwd_req:" + phoneNumber, MAX_FORGOT_PASSWORD_PER_NUMBER, FORGOT_PASSWORD_WINDOW_MINUTES)
                 || isOverRequestLimit("forgot_pwd_req_ip:" + ip, MAX_FORGOT_PASSWORD_PER_IP, FORGOT_PASSWORD_WINDOW_MINUTES)) {
@@ -320,7 +331,7 @@ public class AuthService {
 
         String outcome;
         try {
-            User user = userRepository.findByPhoneNumber(phoneNumber).orElse(null);
+            User user = byEmail ? account : userRepository.findByPhoneNumber(phoneNumber).orElse(null);
             if (user == null) {
                 outcome = "UNKNOWN";
             } else if (user.getEmail() == null || user.getEmail().isBlank()) {
@@ -338,6 +349,12 @@ public class AuthService {
             outcome = "PROVIDER_FAILED";
         }
         log.info("forgot-password outcome={} ipHash={}", outcome, Sha256Utils.hex(ip));
+    }
+
+    /** Le compte qui porte cette adresse email, ou null s'il n'y en a aucun ou plusieurs (jamais d'envoi ambigu). */
+    private User uniqueAccountByEmail(String email) {
+        java.util.List<User> accounts = userRepository.findAllByEmailIgnoreCase(email.trim());
+        return accounts.size() == 1 ? accounts.get(0) : null;
     }
 
     /** Fenêtre glissante simple (compteur + TTL posé une seule fois) — même principe que
@@ -359,8 +376,11 @@ public class AuthService {
      */
     @Transactional
     public void resetPassword(ResetPasswordRequest request) {
-        String phoneNumber = findByAnyPhoneForm(request.phoneNumber()).map(User::getPhoneNumber)
-                .orElse(request.phoneNumber());
+        boolean byEmail = request.email() != null && !request.email().isBlank();
+        User byEmailAccount = byEmail ? uniqueAccountByEmail(request.email()) : null;
+        String phoneNumber = byEmail
+                ? (byEmailAccount != null ? byEmailAccount.getPhoneNumber() : "email:" + request.email().trim().toLowerCase())
+                : findByAnyPhoneForm(request.phoneNumber()).map(User::getPhoneNumber).orElse(request.phoneNumber());
         String codeKey = "password_reset:" + phoneNumber;
         String attemptsKey = "password_reset_attempts:" + phoneNumber;
 

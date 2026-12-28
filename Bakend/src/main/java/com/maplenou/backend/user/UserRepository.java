@@ -35,6 +35,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByEmailIgnoreCase(String email);
 
+    /** Comptes portant cette adresse email (récupération du mot de passe : un seul doit correspondre). */
+    java.util.List<User> findAllByEmailIgnoreCase(String email);
+
     /** Compte du personnel retrouvé par email (la connexion par email est réservée au personnel). */
     @Query("SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email) AND u.role IN ("
             + "com.maplenou.backend.user.Role.ADMIN, com.maplenou.backend.user.Role.DELIVERY_ADMIN, "

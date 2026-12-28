@@ -194,3 +194,15 @@ virement). Un rejet rend l'argent disponible au partenaire. Les frais de 3 % ne 
   « Frais de service ». Page « Vendeurs » : bouton « Corriger la catégorie » (effet au 1er du mois suivant).
 - **Mis de côté au lancement** : programme partenaire revendeur (menu masqué) et demande de changement de catégorie par le
   vendeur (il contacte le support).
+
+## Mot de passe oublié par adresse email
+
+- **Inscription** : l'adresse email est demandée (obligatoire dans l'application) et ne peut servir qu'à un seul compte.
+- **Mot de passe oublié** : l'utilisateur saisit l'adresse email de son compte, reçoit un code à 6 chiffres à cette adresse
+  (valable 10 minutes), le saisit puis choisit un nouveau mot de passe. Le code est haché, limité en essais et à usage
+  unique ; toutes les sessions ouvertes sont fermées après le changement.
+- **Anciens comptes sans email** : un message à l'ouverture de l'accueil leur propose d'ajouter leur adresse (aussi
+  possible depuis « Informations personnelles »). Sans adresse, le service client doit réinitialiser le mot de passe.
+- **Configuration du serveur** : l'envoi par email passe par Brevo ; sans `BREVO_ENABLED=true`, `BREVO_API_KEY` et un
+  expéditeur vérifié (`BREVO_SENDER_EMAIL`), aucun email ne part (le code est seulement écrit dans les journaux).
+- Récupération par SMS : non fournie (nécessiterait un fournisseur de SMS payant).

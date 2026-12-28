@@ -92,7 +92,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forgotPasswordSubtitle =>
-      'Enter your phone number, we\'ll send you a code by email to reset your password.';
+      'Enter the email address of your account, we\'ll send you a code to reset your password.';
 
   @override
   String get forgotPasswordSendCodeButton => 'Send code';

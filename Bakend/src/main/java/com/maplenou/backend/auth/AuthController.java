@@ -54,7 +54,7 @@ public class AuthController {
     @PostMapping("/forgot-password")
     public ResponseEntity<ForgotPasswordResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request,
                                                                    HttpServletRequest httpRequest) {
-        authService.forgotPassword(request.phoneNumber(), httpRequest);
+        authService.forgotPassword(request.phoneNumber(), request.email(), httpRequest);
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(ForgotPasswordResponse.generic());
     }
 

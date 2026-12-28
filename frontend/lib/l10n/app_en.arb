@@ -32,7 +32,7 @@
   "forgotPasswordLink": "Forgot password?",
 
   "forgotPasswordTitle": "Forgot password",
-  "forgotPasswordSubtitle": "Enter your phone number, we'll send you a code by email to reset your password.",
+  "forgotPasswordSubtitle": "Enter the email address of your account, we'll send you a code to reset your password.",
   "forgotPasswordSendCodeButton": "Send code",
   "backToLoginLink": "Back to login",
 

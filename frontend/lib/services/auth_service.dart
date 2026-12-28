@@ -40,10 +40,12 @@ class AuthService {
     String? accountType,
     required DateTime birthDate,
     required bool termsAccepted,
+    String? email,
   }) async {
     final data = await _post('/api/auth/register', {
       'fullName': fullName,
       'phoneNumber': phoneNumber,
+      'email': ?email,
       'password': password,
       'accountType': ?accountType,
       'birthDate': '${birthDate.year.toString().padLeft(4, '0')}-${birthDate.month.toString().padLeft(2, '0')}-${birthDate.day.toString().padLeft(2, '0')}',
@@ -71,18 +73,18 @@ class AuthService {
   }
 
   /// Envoie un code à 6 chiffres par email au compte associé à ce numéro.
-  Future<void> forgotPassword({required String phoneNumber}) async {
-    await _post('/api/auth/forgot-password', {'phoneNumber': phoneNumber});
+  Future<void> forgotPassword({required String email}) async {
+    await _post('/api/auth/forgot-password', {'email': email});
   }
 
   /// Vérifie le code reçu par email et définit le nouveau mot de passe.
   Future<void> resetPassword({
-    required String phoneNumber,
+    required String email,
     required String code,
     required String newPassword,
   }) async {
     await _post('/api/auth/reset-password', {
-      'phoneNumber': phoneNumber,
+      'email': email,
       'code': code,
       'newPassword': newPassword,
     });

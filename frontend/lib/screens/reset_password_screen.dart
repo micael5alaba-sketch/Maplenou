@@ -9,11 +9,11 @@ import '../widgets/primary_button.dart';
 
 /// Étape 2 du flux mot de passe oublié (`POST /api/auth/reset-password`,
 /// `auth/AuthController.java`) : saisie du code reçu par email et du
-/// nouveau mot de passe. [phoneNumber] vient de [ForgotPasswordScreen].
+/// nouveau mot de passe. [email] vient de [ForgotPasswordScreen].
 class ResetPasswordScreen extends StatefulWidget {
-  final String phoneNumber;
+  final String email;
 
-  const ResetPasswordScreen({super.key, required this.phoneNumber});
+  const ResetPasswordScreen({super.key, required this.email});
 
   @override
   State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
@@ -47,7 +47,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
     try {
       await _authService.resetPassword(
-        phoneNumber: widget.phoneNumber,
+        email: widget.email,
         code: _codeController.text.trim(),
         newPassword: _newPasswordController.text,
       );

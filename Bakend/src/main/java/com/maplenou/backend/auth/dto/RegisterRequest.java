@@ -1,5 +1,6 @@
 package com.maplenou.backend.auth.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -40,10 +41,22 @@ public record RegisterRequest(
 
         // Case "J'ai lu et j'accepte" cochee par l'utilisateur
         @NotNull(message = "Vous devez accepter les conditions d'utilisation")
-        Boolean termsAccepted
+        Boolean termsAccepted,
+
+        // Adresse email : l'application la demande (obligatoire cote ecran) car c'est par elle que l'utilisateur
+        // recupere son mot de passe (code envoye par email). Optionnelle cote API pour les anciens clients.
+        @Email(message = "Adresse email invalide")
+        @Size(max = 255)
+        String email
 ) {
-    /** Raccourci pour les tests et appels internes : adulte, conditions acceptées. */
+    /** Raccourci pour les tests et appels internes : adulte, conditions acceptées, sans email. */
     public RegisterRequest(String fullName, String phoneNumber, String password, String accountType) {
-        this(fullName, phoneNumber, password, accountType, LocalDate.of(1990, 1, 1), true);
+        this(fullName, phoneNumber, password, accountType, LocalDate.of(1990, 1, 1), true, null);
+    }
+
+    /** Appels existants sans email. */
+    public RegisterRequest(String fullName, String phoneNumber, String password, String accountType,
+                           LocalDate birthDate, Boolean termsAccepted) {
+        this(fullName, phoneNumber, password, accountType, birthDate, termsAccepted, null);
     }
 }

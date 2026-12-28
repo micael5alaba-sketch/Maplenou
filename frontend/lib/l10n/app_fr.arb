@@ -59,7 +59,7 @@
 
   "forgotPasswordTitle": "Mot de passe oublié",
   "@forgotPasswordTitle": {"description": "Forgot password screen title"},
-  "forgotPasswordSubtitle": "Entrez votre numéro de téléphone, nous vous enverrons un code par email pour réinitialiser votre mot de passe.",
+  "forgotPasswordSubtitle": "Entrez l'adresse email de votre compte, nous vous enverrons un code pour réinitialiser votre mot de passe.",
   "@forgotPasswordSubtitle": {"description": "Forgot password screen subtitle"},
   "forgotPasswordSendCodeButton": "Envoyer le code",
   "@forgotPasswordSendCodeButton": {"description": "Forgot password screen: send code button"},
