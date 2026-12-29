@@ -52,6 +52,7 @@ export function Footer({ t, links }: { t: Messages; links: Links }) {
           <a href={links.serviceClientUrl}>{t.support.openTicket}</a>
           <a href={links.helpCenterUrl}>{t.support.helpCenter}</a>
           <Link href="/#faq">{t.mega.supportFaq}</Link>
+          <Link href="/confidentialite">Politique de confidentialité</Link>
         </nav>
         {socials.length > 0 && (
           <nav aria-labelledby="footer-follow" className="footer-social">
