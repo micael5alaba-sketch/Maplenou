@@ -1,3 +1,4 @@
+import '../models/address_model.dart';
 import '../models/user_profile_model.dart';
 import 'address_service.dart';
 import 'order_service.dart';
@@ -23,9 +24,9 @@ class ProfileService {
           // Le profil doit s'afficher même si ce badge échoue à charger.
           (_) => 0,
         );
-    final addressesFuture = _addressService.getAddresses().then<List<dynamic>>((a) => a).catchError(
+    final addressesFuture = _addressService.getAddresses().catchError(
           // Idem : une adresse illisible ne doit pas bloquer tout le profil.
-          (_) => <dynamic>[],
+          (Object _) => <AddressModel>[],
         );
 
     userFuture.ignore(); // erreur rattrapée plus bas par l'await
@@ -36,12 +37,12 @@ class ProfileService {
 
     final user = await userFuture;
     final int ongoingOrdersCount = await ongoingFuture;
-    final addresses = await addressesFuture;
+    final List<AddressModel> addresses = await addressesFuture;
 
     String primaryAddressSummary = 'Aucune adresse enregistrée';
     if (addresses.isNotEmpty) {
-      final defaultAddress = addresses.firstWhere((a) => a.isDefault as bool, orElse: () => addresses.first);
-      primaryAddressSummary = defaultAddress.summary as String;
+      final defaultAddress = addresses.firstWhere((a) => a.isDefault, orElse: () => addresses.first);
+      primaryAddressSummary = defaultAddress.summary;
     }
 
     return UserProfileModel(
