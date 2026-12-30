@@ -14,6 +14,7 @@ import '../services/token_storage.dart';
 import '../services/user_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_logo.dart';
+import 'home_screen.dart';
 import 'login_screen.dart';
 import 'onboarding_screen.dart';
 
@@ -80,7 +81,8 @@ class _SplashScreenState extends State<SplashScreen> {
       if (networkProblem) {
         final cached = await _cachedUser();
         if (cached != null) return _homeFor(cached);
-        return const _OfflineRetry();
+        // Aucun compte mémorisé (réinstallation) : l'accueil et le catalogue sont publics, on ouvre l'application quand même.
+        return const HomeScreen();
       }
       // Token expiré/révoqué et rafraîchissement impossible : repart de zéro.
       await TokenStorage().clear();
@@ -126,38 +128,6 @@ class _SplashScreenState extends State<SplashScreen> {
         backgroundColor: AppColors.primary,
         body: Center(
           child: AppLogo(variant: AppLogoVariant.stackedWhite, size: 350),
-        ),
-      ),
-    );
-  }
-}
-
-/// Aucun compte mémorisé et le serveur ne répond pas : écran simple avec un bouton Réessayer (au lieu d'un logo figé).
-class _OfflineRetry extends StatelessWidget {
-  const _OfflineRetry();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.primary,
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Le serveur met du temps à répondre.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white, fontSize: 18),
-              ),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SplashScreen())),
-                child: const Text('Réessayer'),
-              ),
-            ],
-          ),
         ),
       ),
     );
