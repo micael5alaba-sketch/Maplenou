@@ -31,7 +31,14 @@ class ProductDetailService {
     ProductModel product, {
     List<ProductModel> catalog = const [],
   }) async {
-    final detailJson = await _productService.getProductDetail(product.slug);
+    // Les trois appels partent EN MÊME TEMPS (avant, ils s'enchaînaient : le temps d'ouverture s'additionnait).
+    final detailFuture = _productService.getProductDetail(product.slug);
+    final reviewsFuture = _reviewService.getProductReviews(product.id).then<List<ReviewModel>>((r) => r).catchError(
+          // La fiche produit doit s'afficher même si les avis échouent à charger.
+          (_) => const <ReviewModel>[],
+        );
+    final feeFuture = _cheapestDeliveryFee();
+    final detailJson = await detailFuture;
 
     final images = (detailJson['images'] as List<dynamic>? ?? [])
         .map((json) => (json as Map<String, dynamic>)['url'] as String)
@@ -46,24 +53,11 @@ class ProductDetailService {
             ))
         .toList();
 
-    List<ReviewModel> reviews;
-    try {
-      reviews = await _reviewService.getProductReviews(product.id);
-    } catch (_) {
-      // La fiche produit doit s'afficher même si les avis échouent à charger.
-      reviews = const [];
-    }
+    final reviews = await reviewsFuture;
 
     final related = catalog.where((p) => p.id != product.id).take(6).toList();
 
-    num deliveryFee = _fallbackDeliveryFee;
-    try {
-      final cheapest = await _deliveryPricingService.getCheapestPrice();
-      if (cheapest != null) deliveryFee = cheapest;
-    } catch (_) {
-      // Barème de livraison injoignable : on garde le repli plutôt que de
-      // bloquer l'affichage de la fiche produit.
-    }
+    final num deliveryFee = await feeFuture;
 
     return ProductDetailModel(
       id: detailJson['id'] as String,
@@ -90,6 +84,27 @@ class ProductDetailService {
       reviews: reviews,
       relatedProducts: related,
     );
+  }
+
+  // Le barème de livraison change rarement : on le garde 10 minutes au lieu de le redemander à chaque fiche.
+  static num? _cachedFee;
+  static DateTime? _cachedFeeAt;
+
+  Future<num> _cheapestDeliveryFee() async {
+    final at = _cachedFeeAt;
+    final cached = _cachedFee;
+    if (cached != null && at != null && DateTime.now().difference(at) < const Duration(minutes: 10)) return cached;
+    try {
+      final cheapest = await _deliveryPricingService.getCheapestPrice();
+      if (cheapest != null) {
+        _cachedFee = cheapest;
+        _cachedFeeAt = DateTime.now();
+        return cheapest;
+      }
+    } catch (_) {
+      // Barème de livraison injoignable : on garde le repli plutôt que de bloquer l'affichage de la fiche produit.
+    }
+    return _fallbackDeliveryFee;
   }
 
   /// Deterministic pseudo-random pick (seeded on the product id) so the

@@ -17,24 +17,25 @@ class ProfileService {
   final _addressService = AddressService();
 
   Future<UserProfileModel> getCurrentProfile() async {
-    final user = await _userService.getCurrentUser();
+    // Les trois appels partent en même temps (avant : l'un après l'autre, le profil mettait trois fois plus de temps).
+    final userFuture = _userService.getCurrentUser();
+    final ongoingFuture = _orderService.getOngoingCount().then<int>((c) => c).catchError(
+          // Le profil doit s'afficher même si ce badge échoue à charger.
+          (_) => 0,
+        );
+    final addressesFuture = _addressService.getAddresses().then<List<dynamic>>((a) => a).catchError(
+          // Idem : une adresse illisible ne doit pas bloquer tout le profil.
+          (_) => <dynamic>[],
+        );
 
-    int ongoingOrdersCount = 0;
-    try {
-      ongoingOrdersCount = await _orderService.getOngoingCount();
-    } catch (_) {
-      // Le profil doit s'afficher même si ce badge échoue à charger.
-    }
+    final user = await userFuture;
+    final int ongoingOrdersCount = await ongoingFuture;
+    final addresses = await addressesFuture;
 
     String primaryAddressSummary = 'Aucune adresse enregistrée';
-    try {
-      final addresses = await _addressService.getAddresses();
-      if (addresses.isNotEmpty) {
-        final defaultAddress = addresses.firstWhere((a) => a.isDefault, orElse: () => addresses.first);
-        primaryAddressSummary = defaultAddress.summary;
-      }
-    } catch (_) {
-      // Idem : une adresse illisible ne doit pas bloquer tout le profil.
+    if (addresses.isNotEmpty) {
+      final defaultAddress = addresses.firstWhere((a) => a.isDefault as bool, orElse: () => addresses.first);
+      primaryAddressSummary = defaultAddress.summary as String;
     }
 
     return UserProfileModel(
