@@ -2,10 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/api_config.dart';
 import '../models/user_model.dart';
 import 'api_client.dart';
+import 'courier_dashboard_service.dart';
+import 'seller_dashboard_service.dart';
 import 'service_client_service.dart';
 import 'firebase_auth_bridge.dart';
 import 'push_notification_service.dart';
@@ -107,12 +110,25 @@ class AuthService {
     }
     ServiceClientService().reset();
     ApiClient().clearCache();
+    await _forgetLastKnownData();
     await tokenStorage.clear();
     await FirebaseAuthBridge().signOut();
   }
 
+  /// Les données gardées pour un affichage instantané (tableaux de bord, dernier compte) ne doivent jamais passer
+  /// d'un compte à l'autre.
+  Future<void> _forgetLastKnownData() async {
+    SellerDashboardService.last = null;
+    CourierDashboardService.last = null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('cached_user_json');
+    } catch (_) {}
+  }
+
   Future<UserModel> _storeSessionAndReturnUser(Map<String, dynamic> data) async {
     ApiClient().clearCache();
+    await _forgetLastKnownData();
     await TokenStorage().saveTokens(
       accessToken: data['accessToken'] as String,
       refreshToken: data['refreshToken'] as String,

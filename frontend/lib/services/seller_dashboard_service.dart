@@ -6,6 +6,9 @@ import 'user_service.dart';
 /// `GET /api/sellers/me/kpis` (`seller/SellerKpiController.java`), plus le
 /// nom du compte (`GET /api/users/me`) pour la salutation.
 class SellerDashboardService {
+  /// Dernier tableau de bord reçu : affiché tout de suite à la réouverture pendant que les chiffres frais se chargent.
+  static SellerDashboardModel? last;
+
   final _client = ApiClient();
   final _userService = UserService();
 
@@ -19,7 +22,7 @@ class SellerDashboardService {
 
     final bestSellingJson = kpiData['bestSellingProduct'] as Map<String, dynamic>?;
 
-    return SellerDashboardModel(
+    return last = SellerDashboardModel(
       sellerName: user.fullName,
       weeklyRevenue: kpiData['revenueLast7Days'] as num,
       revenueChangePercent: (kpiData['revenueChangePercent'] as num?)?.toDouble(),

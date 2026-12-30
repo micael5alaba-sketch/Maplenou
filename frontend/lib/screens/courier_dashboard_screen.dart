@@ -130,7 +130,8 @@ class _CourierDashboardScreenState extends State<CourierDashboardScreen> {
                     future: _dashboardFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const LoadingView();
+                        final previous = CourierDashboardService.last;
+                        return previous == null ? const LoadingView() : _buildContent(context, colors, previous);
                       }
                       if (snapshot.hasError || !snapshot.hasData) {
                         return _buildErrorState(colors, snapshot.error);

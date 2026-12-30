@@ -12,23 +12,38 @@ class CourierHistoryService {
   final _earningsService = CourierEarningsService();
 
   Future<CourierHistoryModel> getHistory() async {
-    final deliveries = await _deliveryService.getMyDeliveries();
-    final earnings = await _earningsService.getEarnings();
+    final deliveriesFuture = _deliveryService.getMyDeliveries();
+    final earningsFuture = _earningsService.getEarnings();
+    deliveriesFuture.ignore();
+    earningsFuture.ignore();
+    final deliveries = await deliveriesFuture;
+    final earnings = await earningsFuture;
     final earningByDelivery = {for (final e in earnings) e.deliveryId: e};
 
     final completed = <RideHistoryItem>[];
     final cancelled = <RideHistoryItem>[];
 
-    for (final delivery in deliveries) {
-      if (delivery.status != 'DELIVERED' && delivery.status != 'FAILED') continue;
-
-      String toLabel = delivery.orderNumber;
-      try {
-        final navigation = await _deliveryService.getNavigation(delivery.id);
-        toLabel = navigation.dropoff.address;
-      } catch (_) {
-        // Historique quand même affiché même si l'adresse ne charge pas.
+    final finished = deliveries.where((d) => d.status == 'DELIVERED' || d.status == 'FAILED').toList();
+    // Adresses d'arrivée demandées par lots de 8 en parallèle (avant : une course après l'autre, N appels à la suite).
+    final destinations = <String, String>{};
+    for (var i = 0; i < finished.length; i += 8) {
+      final batch = finished.skip(i).take(8).toList();
+      final labels = await Future.wait(batch.map((d) async {
+        try {
+          final navigation = await _deliveryService.getNavigation(d.id);
+          return navigation.dropoff.address;
+        } catch (_) {
+          // Historique quand même affiché même si l'adresse ne charge pas.
+          return d.orderNumber;
+        }
+      }));
+      for (var k = 0; k < batch.length; k++) {
+        destinations[batch[k].id] = labels[k];
       }
+    }
+
+    for (final delivery in finished) {
+      final String toLabel = destinations[delivery.id] ?? delivery.orderNumber;
 
       final earning = earningByDelivery[delivery.id];
       final item = RideHistoryItem(

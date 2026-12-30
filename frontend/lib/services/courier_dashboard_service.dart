@@ -13,6 +13,9 @@ import 'user_service.dart';
 /// `dailyGoal` un objectif fixe côté app, pas une donnée mesurée ;
 /// `rating` reste `null` (pas de système de notation livreur).
 class CourierDashboardService {
+  /// Dernier tableau de bord reçu : affiché tout de suite à la réouverture pendant que les chiffres frais se chargent.
+  static CourierDashboardModel? last;
+
   static const num _dailyGoal = 10000;
 
   final _userService = UserService();
@@ -65,7 +68,7 @@ class CourierDashboardService {
       ));
     }
 
-    return CourierDashboardModel(
+    return last = CourierDashboardModel(
       courierName: user.fullName,
       isOnline: isOnline,
       weeklyEarningsSeries: weeklySeries,

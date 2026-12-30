@@ -8,9 +8,14 @@ class ActiveDeliveryService {
   final _deliveryService = CourierDeliveryService();
 
   Future<ActiveDeliveryDetailModel> getActiveDelivery(String deliveryId) async {
-    final deliveries = await _deliveryService.getMyDeliveries();
+    // Liste des courses et itinéraire demandés en même temps.
+    final deliveriesFuture = _deliveryService.getMyDeliveries();
+    final navigationFuture = _deliveryService.getNavigation(deliveryId);
+    deliveriesFuture.ignore();
+    navigationFuture.ignore();
+    final deliveries = await deliveriesFuture;
     final delivery = deliveries.firstWhere((d) => d.id == deliveryId);
-    final navigation = await _deliveryService.getNavigation(deliveryId);
+    final navigation = await navigationFuture;
 
     return ActiveDeliveryDetailModel(
       id: delivery.id,

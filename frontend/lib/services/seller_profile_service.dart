@@ -10,8 +10,12 @@ class SellerProfileService {
   final _userService = UserService();
 
   Future<SellerProfileModel> getProfile() async {
-    final shop = await _shopService.getMine();
-    final user = await _userService.getCurrentUser();
+    final shopFuture = _shopService.getMine();
+    final userFuture = _userService.getCurrentUser();
+    shopFuture.ignore();
+    userFuture.ignore();
+    final shop = await shopFuture;
+    final user = await userFuture;
 
     if (shop == null) {
       throw StateError('Profil vendeur consulté sans boutique créée — ne devrait pas arriver ici.');

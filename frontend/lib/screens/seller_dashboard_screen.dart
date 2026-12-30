@@ -90,7 +90,8 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
                 future: _dashboardFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const LoadingView();
+                    final previous = SellerDashboardService.last;
+                    return previous == null ? const LoadingView() : _buildContent(previous);
                   }
                   if (snapshot.hasError || !snapshot.hasData) {
                     return _buildErrorState(snapshot.error);
