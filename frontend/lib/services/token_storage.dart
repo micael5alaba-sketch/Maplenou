@@ -25,7 +25,16 @@ class TokenStorage {
   static const _refreshTokenKey = 'refresh_token';
   static const _opTimeout = Duration(seconds: 3);
 
+  /// Copie en mémoire de la session. Le coffre sécurisé du téléphone est LENT sur beaucoup d'appareils Android
+  /// d'entrée de gamme (plusieurs secondes par lecture) : le relire avant chaque appel au serveur faisait échouer
+  /// les pages au hasard (lecture abandonnée au bout de 3 s, appel envoyé sans session, réponse « non connecté »).
+  /// On ne le lit donc qu'une seule fois ; ensuite tout passe par la mémoire.
+  final Map<String, String?> _memory = {};
+  final Map<String, Future<String?>> _loading = {};
+
   Future<void> saveTokens({required String accessToken, required String refreshToken}) async {
+    _memory[_accessTokenKey] = accessToken;
+    _memory[_refreshTokenKey] = refreshToken;
     await _writeSafely(_accessTokenKey, accessToken);
     await _writeSafely(_refreshTokenKey, refreshToken);
   }
@@ -35,14 +44,28 @@ class TokenStorage {
   Future<String?> getRefreshToken() => _readSafely(_refreshTokenKey);
 
   Future<void> clear() async {
+    _memory[_accessTokenKey] = null;
+    _memory[_refreshTokenKey] = null;
     await _deleteSafely(_accessTokenKey);
     await _deleteSafely(_refreshTokenKey);
   }
 
-  Future<String?> _readSafely(String key) async {
+  Future<String?> _readSafely(String key) {
+    if (_memory.containsKey(key)) return Future.value(_memory[key]);
+    // Plusieurs appels simultanés au démarrage partagent une seule lecture du coffre.
+    return _loading[key] ??= _loadFromStorage(key).whenComplete(() {
+      _loading.remove(key); // bloc : voir api_client.dart (un `=> remove` ferait attendre la requête sur elle-même)
+    });
+  }
+
+  Future<String?> _loadFromStorage(String key) async {
     try {
-      return await _storage.read(key: key).timeout(_opTimeout);
+      // Délai large : mieux vaut attendre une lecture lente que d'envoyer un appel sans session.
+      final value = await _storage.read(key: key).timeout(const Duration(seconds: 8));
+      _memory[key] = value;
+      return value;
     } catch (_) {
+      // Lecture impossible : on ne mémorise rien, la prochaine tentative relira le coffre.
       return null;
     }
   }

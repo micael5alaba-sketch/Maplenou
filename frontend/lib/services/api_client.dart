@@ -37,7 +37,10 @@ class ApiClient {
 
   /// Un seul client HTTP pour toute l'application : la connexion sécurisée au serveur est réutilisée d'un appel à l'autre
   /// (sinon chaque appel refait la négociation TLS, plusieurs secondes de plus sur un réseau mobile).
-  static final http.Client _httpClient = http.Client();
+  static http.Client _httpClient = http.Client();
+
+  /// Pour les tests : remplace le client HTTP par un faux.
+  static set httpClientForTest(http.Client client) => _httpClient = client;
 
   /// Large : un serveur Render qui se réveille met plus de 8 s à répondre ; mieux vaut attendre que d'échouer.
   static const _timeout = Duration(seconds: 45);
@@ -78,7 +81,11 @@ class ApiClient {
     return _getInFlight[key] ??= _send('GET', path, query: query).then((data) {
       _getCache[key] = (at: DateTime.now(), data: data);
       return data;
-    }).whenComplete(() => _getInFlight.remove(key));
+    }).whenComplete(() {
+      // Bloc (et non `=> remove(key)`) : `remove` renvoie la requête elle-même, et `whenComplete` attendrait alors
+      // sa propre fin pour toujours : la requête ne se terminerait jamais.
+      _getInFlight.remove(key);
+    });
   }
 
   Future<dynamic> post(String path, {Object? body, Map<String, String>? headers}) =>

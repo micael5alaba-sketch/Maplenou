@@ -62,7 +62,10 @@ void main() {
     expect(find.byType(AppLogo), findsOneWidget);
     expect(find.byType(LoginScreen), findsNothing);
 
-    await tester.pump(const Duration(seconds: 10));
+    // Lecture de la session (le coffre sécurisé n'existe pas en test : elle expire après 8 s), puis ouverture de l'écran.
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
     await tester.pumpAndSettle();
 
     expect(find.byType(LoginScreen), findsOneWidget);
