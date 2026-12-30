@@ -28,6 +28,12 @@ class ProfileService {
           (_) => <dynamic>[],
         );
 
+    userFuture.ignore(); // erreur rattrapée plus bas par l'await
+
+    ongoingFuture.ignore(); // erreur rattrapée plus bas par l'await
+
+    addressesFuture.ignore(); // erreur rattrapée plus bas par l'await
+
     final user = await userFuture;
     final int ongoingOrdersCount = await ongoingFuture;
     final addresses = await addressesFuture;

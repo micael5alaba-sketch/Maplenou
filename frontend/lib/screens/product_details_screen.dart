@@ -12,6 +12,7 @@ import '../services/favorites_service.dart';
 import '../services/product_detail_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
+import '../utils/image_url.dart';
 import '../widgets/badge_chip.dart';
 import '../widgets/delivery_info_section.dart';
 import '../widgets/expandable_text.dart';
@@ -248,7 +249,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           future: _detailFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const LoadingView();
+              // Photo, nom et prix sont déjà connus (liste de provenance) : on les affiche tout de suite.
+              return _buildPreview(colors);
             }
             if (snapshot.hasError || !snapshot.hasData) {
               return _buildErrorState(colors, snapshot.error);
@@ -263,6 +265,43 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           if (!snapshot.hasData) return const SizedBox.shrink();
           return _buildBottomActionBar(snapshot.data!);
         },
+      ),
+    );
+  }
+
+  /// Aperçu instantané pendant le chargement du détail : ce que la liste nous a déjà donné, plus des blocs gris.
+  Widget _buildPreview(AppColorScheme colors) {
+    final product = widget.product;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: product.imageUrl == null
+                  ? const SkeletonBox(height: 300)
+                  : Image.network(
+                      optimizeImageUrl(product.imageUrl!, width: 1000),
+                      cacheWidth: 1000,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const SkeletonBox(height: 300),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(product.name, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.textDark)),
+          const SizedBox(height: 8),
+          Text(formatFcfa(product.price), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.textDark)),
+          const SizedBox(height: 20),
+          const SkeletonBox(height: 16),
+          const SizedBox(height: 10),
+          const SkeletonBox(height: 16),
+          const SizedBox(height: 10),
+          const SkeletonBox(height: 16, width: 180),
+        ],
       ),
     );
   }

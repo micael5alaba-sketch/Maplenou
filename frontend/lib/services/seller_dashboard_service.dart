@@ -10,8 +10,12 @@ class SellerDashboardService {
   final _userService = UserService();
 
   Future<SellerDashboardModel> getDashboard() async {
-    final kpiData = await _client.get('/api/sellers/me/kpis') as Map<String, dynamic>;
-    final UserModel user = await _userService.getCurrentUser();
+    final kpiFuture = _client.get('/api/sellers/me/kpis');
+    final userFuture = _userService.getCurrentUser();
+    kpiFuture.ignore(); // erreur rattrapée plus bas par l'await
+    userFuture.ignore(); // erreur rattrapée plus bas par l'await
+    final kpiData = await kpiFuture as Map<String, dynamic>;
+    final UserModel user = await userFuture;
 
     final bestSellingJson = kpiData['bestSellingProduct'] as Map<String, dynamic>?;
 

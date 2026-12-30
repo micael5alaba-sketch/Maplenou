@@ -16,17 +16,31 @@ class CourierProfileService {
   final _reviewService = CourierReviewService();
 
   Future<CourierProfileModel> getProfile() async {
-    final user = await _userService.getCurrentUser();
-    final deliveries = await _deliveryService.getMyDeliveries();
-    final availableBalance = await _earningsService.getAvailableBalance();
+    // Tout part en même temps ; la note n'attend que l'identifiant du compte.
+    final userFuture = _userService.getCurrentUser();
+    final deliveriesFuture = _deliveryService.getMyDeliveries();
+    final balanceFuture = _earningsService.getAvailableBalance();
+    final ratingFuture = userFuture.then<double?>((user) async {
+      try {
+        final summary = await _reviewService.getRatingSummary(user.id);
+        return summary.reviewCount > 0 ? summary.averageRating : null;
+      } catch (_) {
+        return null;
+      }
+    });
 
-    double? rating;
-    try {
-      final summary = await _reviewService.getRatingSummary(user.id);
-      rating = summary.reviewCount > 0 ? summary.averageRating : null;
-    } catch (_) {
-      rating = null;
-    }
+    userFuture.ignore(); // erreur rattrapée plus bas par l'await
+
+    deliveriesFuture.ignore(); // erreur rattrapée plus bas par l'await
+
+    balanceFuture.ignore(); // erreur rattrapée plus bas par l'await
+
+    ratingFuture.ignore(); // erreur rattrapée plus bas par l'await
+
+    final user = await userFuture;
+    final deliveries = await deliveriesFuture;
+    final availableBalance = await balanceFuture;
+    final double? rating = await ratingFuture;
 
     return CourierProfileModel(
       fullName: user.fullName,

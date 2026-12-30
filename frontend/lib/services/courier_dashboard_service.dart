@@ -20,9 +20,16 @@ class CourierDashboardService {
   final _deliveryService = CourierDeliveryService();
 
   Future<CourierDashboardModel> getDashboard({required bool isOnline}) async {
-    final UserModel user = await _userService.getCurrentUser();
-    final earnings = await _earningsService.getEarnings();
-    final deliveries = await _deliveryService.getMyDeliveries();
+    // Les trois lectures partent en même temps.
+    final userFuture = _userService.getCurrentUser();
+    final earningsFuture = _earningsService.getEarnings();
+    final deliveriesFuture = _deliveryService.getMyDeliveries();
+    userFuture.ignore(); // erreur rattrapée plus bas par l'await
+    earningsFuture.ignore(); // erreur rattrapée plus bas par l'await
+    deliveriesFuture.ignore(); // erreur rattrapée plus bas par l'await
+    final UserModel user = await userFuture;
+    final earnings = await earningsFuture;
+    final deliveries = await deliveriesFuture;
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -43,8 +50,11 @@ class CourierDashboardService {
 
     final activeStatuses = deliveries.where((d) => d.status == 'ASSIGNED' || d.status == 'IN_TRANSIT').toList();
     final activeDeliveries = <ActiveDeliveryModel>[];
-    for (final delivery in activeStatuses) {
-      final navigation = await _deliveryService.getNavigation(delivery.id);
+    // Itinéraires de toutes les courses actives demandés ensemble.
+    final navigations = await Future.wait(activeStatuses.map((d) => _deliveryService.getNavigation(d.id)));
+    for (var i = 0; i < activeStatuses.length; i++) {
+      final delivery = activeStatuses[i];
+      final navigation = navigations[i];
       final isEnRoute = delivery.status == 'IN_TRANSIT';
       activeDeliveries.add(ActiveDeliveryModel(
         id: delivery.id,

@@ -38,6 +38,9 @@ class ProductDetailService {
           (_) => const <ReviewModel>[],
         );
     final feeFuture = _cheapestDeliveryFee();
+    detailFuture.ignore(); // erreur rattrapée plus bas par l'await
+    reviewsFuture.ignore(); // erreur rattrapée plus bas par l'await
+    feeFuture.ignore(); // erreur rattrapée plus bas par l'await
     final detailJson = await detailFuture;
 
     final images = (detailJson['images'] as List<dynamic>? ?? [])

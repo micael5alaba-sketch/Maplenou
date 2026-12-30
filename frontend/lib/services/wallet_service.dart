@@ -14,21 +14,39 @@ class WalletService {
   final _reviewService = ReviewService();
 
   Future<WalletModel> getWallet() async {
-    final shop = await _shopService.getMine();
+    // Tout part en même temps (avant : cinq appels l'un après l'autre).
+    final shopFuture = _shopService.getMine();
+    final kpiFuture = _client.get('/api/sellers/me/kpis');
+    final withdrawalsFuture = _payoutService.listMyPayouts();
+    final methodsFuture = _payoutService.getPayoutMethods();
+    final ratingFuture = shopFuture.then<double>((shop) async {
+      if (shop == null) return 0;
+      try {
+        return await _reviewService.getShopAverageRating(shop.id);
+      } catch (_) {
+        // Le portefeuille doit s'afficher même si la note échoue à charger.
+        return 0;
+      }
+    });
+
+    shopFuture.ignore(); // erreur rattrapée plus bas par l'await
+
+    kpiFuture.ignore(); // erreur rattrapée plus bas par l'await
+
+    withdrawalsFuture.ignore(); // erreur rattrapée plus bas par l'await
+
+    methodsFuture.ignore(); // erreur rattrapée plus bas par l'await
+
+    ratingFuture.ignore(); // erreur rattrapée plus bas par l'await
+
+    final shop = await shopFuture;
     if (shop == null) {
       throw StateError('Portefeuille consulté sans boutique créée — ne devrait pas arriver ici.');
     }
-
-    final kpiData = await _client.get('/api/sellers/me/kpis') as Map<String, dynamic>;
-    final withdrawals = await _payoutService.listMyPayouts();
-    final paymentMethods = await _payoutService.getPayoutMethods();
-
-    double averageRating = 0;
-    try {
-      averageRating = await _reviewService.getShopAverageRating(shop.id);
-    } catch (_) {
-      // Le portefeuille doit s'afficher même si la note échoue à charger.
-    }
+    final kpiData = await kpiFuture as Map<String, dynamic>;
+    final withdrawals = await withdrawalsFuture;
+    final paymentMethods = await methodsFuture;
+    final double averageRating = await ratingFuture;
 
     final paid = withdrawals.where((w) => w.status == WithdrawalStatus.completed);
     final pending = withdrawals.where((w) => w.status == WithdrawalStatus.pending);
