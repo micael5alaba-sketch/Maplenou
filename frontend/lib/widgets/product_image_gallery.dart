@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_color_scheme.dart';
+import '../utils/image_url.dart';
 
 /// Main product photo with a thumbnail strip below it.
 ///
@@ -107,7 +108,8 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
 
   Widget _buildImage(String url) {
     return Image.network(
-      url,
+      optimizeImageUrl(url, width: 1000),
+      cacheWidth: 1000,
       fit: BoxFit.cover,
       errorBuilder: (context, error, stackTrace) => _buildPlaceholder(),
       loadingBuilder: (context, child, progress) =>

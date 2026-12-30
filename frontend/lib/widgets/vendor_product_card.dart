@@ -4,6 +4,7 @@ import '../models/vendor_product_model.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
 import 'product_status_badge.dart';
+import '../utils/image_url.dart';
 
 /// One product row in [VendorCatalogScreen]'s list: photo with a stock
 /// badge, name, short description, price, quantity, and a 3-dot action
@@ -100,7 +101,8 @@ class VendorProductCard extends StatelessWidget {
             aspectRatio: 16 / 10,
             child: product.imageUrl != null
                 ? Image.network(
-                    product.imageUrl!,
+                    optimizeImageUrl(product.imageUrl!, width: 500),
+                    cacheWidth: 500,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => _buildImagePlaceholder(colors),
                   )

@@ -34,6 +34,11 @@ class ApiClient {
   factory ApiClient() => _instance;
 
   final _tokenStorage = TokenStorage();
+
+  /// Un seul client HTTP pour toute l'application : la connexion sécurisée au serveur est réutilisée d'un appel à l'autre
+  /// (sinon chaque appel refait la négociation TLS, plusieurs secondes de plus sur un réseau mobile).
+  static final http.Client _httpClient = http.Client();
+
   /// Large : un serveur Render qui se réveille met plus de 8 s à répondre ; mieux vaut attendre que d'échouer.
   static const _timeout = Duration(seconds: 45);
 
@@ -113,8 +118,8 @@ class ApiClient {
 
     final http.Response response;
     try {
-      final streamed = await request.send().timeout(_timeout);
-      response = await http.Response.fromStream(streamed);
+      final streamed = await _httpClient.send(request).timeout(_timeout);
+      response = await http.Response.fromStream(streamed).timeout(_timeout);
     } on Exception {
       throw ApiException(0, 'Le serveur ne répond pas (délai dépassé ou hors ligne)');
     }
@@ -167,7 +172,7 @@ class ApiClient {
 
     try {
       final uri = Uri.parse('${ApiConfig.baseUrl}/api/auth/refresh');
-      final response = await http
+      final response = await _httpClient
           .post(
             uri,
             headers: {'Content-Type': 'application/json'},

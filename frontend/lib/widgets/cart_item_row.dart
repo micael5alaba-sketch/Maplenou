@@ -4,6 +4,7 @@ import '../models/cart_item_model.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
 import 'quantity_selector.dart';
+import '../utils/image_url.dart';
 
 /// One row in [CartScreen]: thumbnail, name/variant, quantity stepper,
 /// line total, and a remove button.
@@ -39,7 +40,7 @@ class CartItemRow extends StatelessWidget {
               width: 64,
               height: 64,
               child: item.imageUrl != null
-                  ? Image.network(item.imageUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) => _placeholder(colors))
+                  ? Image.network(optimizeImageUrl(item.imageUrl!, width: 240), cacheWidth: 240, fit: BoxFit.cover, errorBuilder: (_, _, _) => _placeholder(colors))
                   : _placeholder(colors),
             ),
           ),

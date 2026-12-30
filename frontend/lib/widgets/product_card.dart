@@ -5,6 +5,7 @@ import '../services/api_client.dart';
 import '../services/favorites_service.dart';
 import '../theme/app_color_scheme.dart';
 import '../utils/formatters.dart';
+import '../utils/image_url.dart';
 
 /// Product tile used in the "Produits populaires" grid: photo with a
 /// promo/new badge and a favorite toggle, rating, name, price (with the
@@ -132,7 +133,8 @@ class _ProductCardState extends State<ProductCard> {
             aspectRatio: product.imageAspectRatio,
             child: product.imageUrl != null
                 ? Image.network(
-                    product.imageUrl!,
+                    optimizeImageUrl(product.imageUrl!, width: 500),
+                    cacheWidth: 500,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => _buildImagePlaceholder(context),
                     loadingBuilder: (context, child, progress) =>

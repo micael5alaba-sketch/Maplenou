@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/category_model.dart';
 import '../theme/app_color_scheme.dart';
+import '../utils/image_url.dart';
 
 /// Round category avatar with its name below, used in the horizontal
 /// "Catégories" list on the home screen.
@@ -29,7 +30,8 @@ class CategoryWidget extends StatelessWidget {
               height: 64,
               child: category.imageUrl != null
                   ? Image.network(
-                      category.imageUrl!,
+                      optimizeImageUrl(category.imageUrl!, width: 400),
+                      cacheWidth: 400,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) => _buildPlaceholder(context),
                       loadingBuilder: (context, child, progress) =>

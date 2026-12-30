@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/seller_dashboard_model.dart';
 import '../theme/app_color_scheme.dart';
+import '../utils/image_url.dart';
 
 /// "Produit le plus vendu" card: thumbnail on the left, name and units
 /// sold on the right.
@@ -40,7 +41,8 @@ class BestSellingProductWidget extends StatelessWidget {
                   height: 64,
                   child: product.imageUrl != null
                       ? Image.network(
-                          product.imageUrl!,
+                          optimizeImageUrl(product.imageUrl!, width: 500),
+                          cacheWidth: 500,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => _buildPlaceholder(colors),
                         )

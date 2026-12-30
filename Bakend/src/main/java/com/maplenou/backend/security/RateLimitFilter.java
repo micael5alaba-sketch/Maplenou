@@ -91,7 +91,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String ip = extractClientIp(request);
-        boolean isAuthEndpoint = request.getRequestURI().startsWith("/api/auth/");
+        // Le renouvellement de session exige un jeton secret a usage unique : inutile de le limiter a 10 par minute
+        // (ce qui bloquait les pages des que plusieurs utilisateurs partageaient la meme adresse IP). Il reste soumis
+        // a la limite globale ci-dessous.
+        boolean isAuthEndpoint = request.getRequestURI().startsWith("/api/auth/")
+                && !request.getRequestURI().equals("/api/auth/refresh");
 
         if (isAuthEndpoint && isOverLimit("rate:auth:" + ip, maxAuthRequestsPerMinute)) {
             rejectTooManyRequests(response);
