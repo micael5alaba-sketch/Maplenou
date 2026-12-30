@@ -80,15 +80,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// L'écran de sélection de profil ne s'affiche qu'une seule fois, à la toute
   /// première connexion (voir `AppRouter`/`ProfileSelectionScreen`) — ce bouton
   /// est le seul moyen de rebasculer ensuite, malgré ce qu'annonce ce premier écran.
+  bool _isSwitching = false;
+
   Future<void> _switchToSeller() async {
-    await SessionService().saveSelectedRoleId('seller');
-    if (!mounted) return;
-    final target = await AppRouter.resolveSellerEntryScreen();
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => target),
-      (route) => false,
-    );
+    if (_isSwitching) return;
+    _isSwitching = true;
+    // Retour visuel immédiat : avant, rien ne bougeait pendant la vérification de la boutique, et une erreur
+    // réseau était avalée en silence (« impossible de changer de profil »).
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text("Ouverture de l'espace vendeur…"), duration: Duration(seconds: 30)));
+    try {
+      final target = await AppRouter.resolveSellerEntryScreen();
+      await SessionService().saveSelectedRoleId('seller');
+      messenger.hideCurrentSnackBar();
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => target),
+        (route) => false,
+      );
+    } catch (e) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(e is ApiException ? e.message : "Impossible d'ouvrir l'espace vendeur, réessayez dans un instant."),
+        ));
+    } finally {
+      _isSwitching = false;
+    }
   }
 
   void _handleActivityTap(String label) {

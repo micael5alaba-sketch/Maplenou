@@ -46,13 +46,18 @@ class _ProfileSelectionScreenState extends State<ProfileSelectionScreen> {
 
   Future<void> _handleNext() async {
     final roleId = _selectedRoleId!;
-    await SessionService().saveSelectedRoleId(roleId);
-    if (!mounted) return;
-
-    final target = roleId == 'seller' ? await AppRouter.resolveSellerEntryScreen() : const HomeScreen();
-    if (!mounted) return;
-
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => target));
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final Widget target = roleId == 'seller' ? await AppRouter.resolveSellerEntryScreen() : const HomeScreen();
+      await SessionService().saveSelectedRoleId(roleId);
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => target));
+    } catch (_) {
+      // Réseau lent ou coupé : on reste sur l'écran avec un message, au lieu de ne rien faire.
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text("Impossible d'ouvrir ce profil, réessayez dans un instant.")));
+    }
   }
 
   @override
