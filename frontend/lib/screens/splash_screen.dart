@@ -1,8 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/user_model.dart';
+import '../services/api_client.dart';
 import '../services/app_router.dart';
 import '../services/push_notification_service.dart';
 import '../services/session_service.dart';
@@ -32,22 +36,22 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  Timer? _redirectTimer;
+  static const _cachedUserKey = 'cached_user_json';
 
   @override
   void initState() {
     super.initState();
-    _redirectTimer = Timer(const Duration(seconds: 5), _navigateNext);
-  }
-
-  @override
-  void dispose() {
-    _redirectTimer?.cancel();
-    super.dispose();
+    _navigateNext();
   }
 
   Future<void> _navigateNext() async {
-    final target = await _resolveTarget();
+    // Le logo reste au moins 1,2 s, mais on ne fait plus attendre 5 s en plus de la vérification du compte :
+    // les deux se déroulent en même temps.
+    final results = await Future.wait<Object?>([
+      _resolveTarget(),
+      Future<void>.delayed(const Duration(milliseconds: 1200)),
+    ]);
+    final target = results.first as Widget;
     if (!mounted) return;
 
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => target));
@@ -64,13 +68,50 @@ class _SplashScreenState extends State<SplashScreen> {
     }
 
     try {
-      final user = await UserService().getCurrentUser();
+      // 12 s maximum : au-delà, on ouvre l'application avec le dernier compte connu plutôt que de rester sur le logo.
+      final user = await UserService().getCurrentUser().timeout(const Duration(seconds: 12));
+      await _rememberUser(user);
       PushNotificationService().initialize();
-      return await AppRouter.resolveHomeScreen(user);
-    } catch (_) {
+      return await _homeFor(user);
+    } catch (e) {
+      // Serveur lent, réveil en cours ou pas de réseau (statusCode 0, délai dépassé) : la session reste valable,
+      // on ne déconnecte jamais pour ça. On rouvre l'application avec le dernier compte mémorisé.
+      final networkProblem = e is TimeoutException || (e is ApiException && e.statusCode == 0);
+      if (networkProblem) {
+        final cached = await _cachedUser();
+        if (cached != null) return _homeFor(cached);
+        return const _OfflineRetry();
+      }
       // Token expiré/révoqué et rafraîchissement impossible : repart de zéro.
       await TokenStorage().clear();
       return const LoginScreen();
+    }
+  }
+
+  /// Ouvre l'interface du compte ; une boutique injoignable ne doit pas bloquer l'ouverture.
+  Future<Widget> _homeFor(UserModel user) async {
+    try {
+      return await AppRouter.resolveHomeScreen(user);
+    } catch (_) {
+      return AppRouter.resolveHomeScreenOffline(user);
+    }
+  }
+
+  Future<void> _rememberUser(UserModel user) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_cachedUserKey, jsonEncode(UserService.lastRawUser ?? const <String, dynamic>{}));
+    } catch (_) {}
+  }
+
+  Future<UserModel?> _cachedUser() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_cachedUserKey);
+      if (raw == null) return null;
+      return UserModel.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
     }
   }
 
@@ -85,6 +126,38 @@ class _SplashScreenState extends State<SplashScreen> {
         backgroundColor: AppColors.primary,
         body: Center(
           child: AppLogo(variant: AppLogoVariant.stackedWhite, size: 350),
+        ),
+      ),
+    );
+  }
+}
+
+/// Aucun compte mémorisé et le serveur ne répond pas : écran simple avec un bouton Réessayer (au lieu d'un logo figé).
+class _OfflineRetry extends StatelessWidget {
+  const _OfflineRetry();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.primary,
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Le serveur met du temps à répondre.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white, fontSize: 18),
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SplashScreen())),
+                child: const Text('Réessayer'),
+              ),
+            ],
+          ),
         ),
       ),
     );

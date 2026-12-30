@@ -7,8 +7,12 @@ import 'api_client.dart';
 class UserService {
   final _client = ApiClient();
 
+  /// Dernière réponse brute de `GET /api/users/me` : mémorisée au démarrage pour rouvrir l'application sans réseau.
+  static Map<String, dynamic>? lastRawUser;
+
   Future<UserModel> getCurrentUser() async {
     final data = await _client.get('/api/users/me') as Map<String, dynamic>;
+    lastRawUser = data;
     return UserModel.fromJson(data);
   }
 

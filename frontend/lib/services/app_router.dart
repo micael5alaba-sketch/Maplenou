@@ -40,6 +40,12 @@ class AppRouter {
     return preferredMode == 'seller' ? await resolveSellerEntryScreen() : const HomeScreen();
   }
 
+  /// Ouverture sans réseau : le livreur retrouve son tableau de bord, le vendeur son tableau de bord, les autres l'accueil.
+  static Widget resolveHomeScreenOffline(UserModel user) {
+    if (user.isDeliveryAgent) return const CourierDashboardScreen();
+    return const HomeScreen();
+  }
+
   /// `SellerProfile` (approuvé) et `Shop` sont deux entités distinctes côté
   /// backend (`CLAUDE.md` §3) : un vendeur approuvé peut ne pas avoir
   /// encore créé sa boutique — dans ce cas [CreateShopScreen] passe avant
