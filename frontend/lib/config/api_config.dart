@@ -1,6 +1,6 @@
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 
 /// Base URL of the Spring Boot backend, dockerized and listening on port
 /// 8080 (see `Bakend/docker-compose.yml`).
@@ -72,7 +72,8 @@ class ApiConfig {
   static String get supportBaseUrl {
     const envUrl = String.fromEnvironment('SUPPORT_API_URL');
     if (envUrl.isNotEmpty) return envUrl;
-    if (kIsWeb) return _supportProductionUrl;
+    // Toute version publiée (APK, Play Store) parle au vrai serveur : les adresses locales ci-dessous ne servent qu'au développement.
+    if (kIsWeb || kReleaseMode) return _supportProductionUrl;
     // En développement sur téléphone : `adb reverse tcp:8081 tcp:8081`, comme pour le backend.
     if (Platform.isAndroid && _useUsbReverseTunnel) return 'http://localhost:8081';
     if (Platform.isAndroid && !_useAndroidEmulator) return 'http://$_devMachineLanIp:8081';
@@ -84,7 +85,8 @@ class ApiConfig {
     const envUrl = String.fromEnvironment('API_BASE_URL');
     if (envUrl.isNotEmpty) return envUrl;
 
-    if (kIsWeb) return _productionBaseUrl;
+    // Toute version publiée (APK, Play Store) parle au vrai serveur : les adresses locales ci-dessous ne servent qu'au développement.
+    if (kIsWeb || kReleaseMode) return _productionBaseUrl;
 
     if (Platform.isAndroid) {
       if (_useAndroidEmulator) return 'http://10.0.2.2:$_port';
